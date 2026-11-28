@@ -216,9 +216,12 @@ def запиши_карта(карта, път):
     # Подът се пише ред по ред, за да се чете лесно и от човек
     редове = ",\n    ".join(json.dumps(р, ensure_ascii=False) for р in карта["floor"])
     обекти = ",\n    ".join(json.dumps(о, ensure_ascii=False) for о in карта["objects"])
+    # други ключове (заглавие, точки, дом, гост - вътрешностите) се пазят отдолу
+    още = "".join(',\n  %s: %s' % (json.dumps(к, ensure_ascii=False), json.dumps(в, ensure_ascii=False))
+                  for к, в in карта.items() if к not in ("name", "width", "height", "start", "floor", "objects"))
     текст = ('{\n  "name": %s,\n  "width": %d,\n  "height": %d,\n  "start": %s,\n'
-             '  "floor": [\n    %s\n  ],\n  "objects": [\n    %s\n  ]\n}\n') % (
+             '  "floor": [\n    %s\n  ],\n  "objects": [\n    %s\n  ]%s\n}\n') % (
         json.dumps(карта["name"]), карта["width"], карта["height"], json.dumps(карта["start"]),
-        редове, обекти)
+        редове, обекти, още)
     with open(път, "w", encoding="utf-8") as f:
         f.write(текст)

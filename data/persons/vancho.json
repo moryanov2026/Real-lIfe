@@ -1,0 +1,25 @@
+{
+  "id": "vancho",
+  "name": "Ванчо",
+  "role": "ученик",
+  "color": [
+    220,
+    120,
+    60
+  ],
+  "start": [
+    35,
+    5
+  ],
+  "map": "selo",
+  "age": 9,
+  "traits": [
+    "палав",
+    "най-бърз в смятането"
+  ],
+  "likes": {
+    "food": "hlyab",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

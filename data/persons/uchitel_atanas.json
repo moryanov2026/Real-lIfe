@@ -1,0 +1,25 @@
+{
+  "id": "uchitel_atanas",
+  "name": "даскал Атанас",
+  "role": "учител",
+  "color": [
+    150,
+    110,
+    70
+  ],
+  "start": [
+    2,
+    11
+  ],
+  "map": "selo",
+  "age": 57,
+  "traits": [
+    "свири на гъдулка",
+    "знае всички стари песни и обичаи"
+  ],
+  "likes": {
+    "food": "banitsa",
+    "music": "rachenitsa",
+    "hobby": "гъдулка"
+  }
+}

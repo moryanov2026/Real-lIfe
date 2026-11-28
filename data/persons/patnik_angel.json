@@ -1,0 +1,25 @@
+{
+  "id": "patnik_angel",
+  "name": "пътуващият музикант Ангел",
+  "role": "пътник",
+  "color": [
+    200,
+    160,
+    60
+  ],
+  "start": [
+    0,
+    11
+  ],
+  "map": "selo",
+  "age": 32,
+  "traits": [
+    "весел",
+    "свири на гъдулка"
+  ],
+  "likes": {
+    "food": "vino",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

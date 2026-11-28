@@ -1,0 +1,25 @@
+{
+  "id": "patnik_kiril",
+  "name": "студентът Кирил",
+  "role": "пътник",
+  "color": [
+    90,
+    140,
+    200
+  ],
+  "start": [
+    0,
+    11
+  ],
+  "map": "selo",
+  "age": 21,
+  "traits": [
+    "любопитен",
+    "записва народни песни"
+  ],
+  "likes": {
+    "food": "shopska",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

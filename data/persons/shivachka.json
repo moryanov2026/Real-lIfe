@@ -1,0 +1,25 @@
+{
+  "id": "shivachka",
+  "name": "леля Цвета",
+  "role": "шивачка",
+  "color": [
+    200,
+    90,
+    140
+  ],
+  "start": [
+    27,
+    10
+  ],
+  "map": "selo",
+  "age": 44,
+  "traits": [
+    "сръчна",
+    "знае всяка шевица"
+  ],
+  "likes": {
+    "food": "lyutenitsa",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "izkupvach_dimo",
+  "name": "изкупвачът Димо",
+  "role": "търговец",
+  "color": [
+    120,
+    120,
+    130
+  ],
+  "start": [
+    58,
+    15
+  ],
+  "map": "selo",
+  "age": 40,
+  "traits": [
+    "градски",
+    "гледа качеството"
+  ],
+  "likes": {
+    "food": "vino",
+    "music": "pravo_horo",
+    "hobby": "сметките"
+  }
+}

@@ -23,13 +23,19 @@ _СТРАНА_ХОРО = {}              # накъде я води хорото
 def зареди_картинки(плочки, персони=()):
     """Всички картинки веднъж при старта (GAME_RULES, раздел 3)."""
     картинки = tiles.зареди_картинки(плочки)
+    return зареди_персони(картинки, персони)
+
+
+def зареди_персони(картинки, персони):
+    """Картинките на хората (и на родените по-късно: "sprite" = чия картинка ползва)."""
     има_прозорец = pygame.display.get_surface() is not None
     for о in персони:
-        път = tiles.намери_картинка(os.path.join("persons", о["id"] + ".png"))
+        файл = о.get("sprite") or о["id"]
+        път = tiles.намери_картинка(os.path.join("persons", файл + ".png"))
         if път:
             к = pygame.image.load(път)
             картинки["persona:" + о["id"]] = к.convert_alpha() if има_прозорец else к
-        път = tiles.намери_картинка(os.path.join("persons", о["id"] + "_walk.png"))
+        път = tiles.намери_картинка(os.path.join("persons", файл + "_walk.png"))
         if път:
             лист = pygame.image.load(път)
             лист = лист.convert_alpha() if има_прозорец else лист
@@ -43,7 +49,7 @@ def зареди_картинки(плочки, персони=()):
             else:                                    # иначе огледало на надясно
                 кадри["left"] = [pygame.transform.flip(к, True, False) for к in кадри["right"]]
             картинки["walk:" + о["id"]] = кадри
-        път = tiles.намери_картинка(os.path.join("persons", о["id"] + "_sit.png"))
+        път = tiles.намери_картинка(os.path.join("persons", файл + "_sit.png"))
         if път:                                  # сядане: 3 реда (надолу, нагоре, надясно) x 4 кадъра
             лист = pygame.image.load(път)
             лист = лист.convert_alpha() if има_прозорец else лист
@@ -52,7 +58,7 @@ def зареди_картинки(плочки, персони=()):
                 седи[посока] = [лист.subsurface((к * ПЛОЧКА, р * ПЛОЧКА, ПЛОЧКА, ПЛОЧКА)).copy() for к in range(4)]
             седи["left"] = [pygame.transform.flip(к, True, False) for к in седи["right"]]
             картинки["sit:" + о["id"]] = седи
-        път = tiles.намери_картинка(os.path.join("persons", о["id"] + "_dance.png"))
+        път = tiles.намери_картинка(os.path.join("persons", файл + "_dance.png"))
         if път:                                  # танцува хоро: лист 512x64, 8 кадъра (отпред)
             лист = pygame.image.load(път)
             лист = лист.convert_alpha() if има_прозорец else лист
@@ -61,7 +67,7 @@ def зареди_картинки(плочки, персони=()):
             # огледален вариант: когато хорото я води наляво, свободната ръка води напред
             картинки["dance_flip:" + о["id"]] = [pygame.transform.flip(к, True, False)
                                                  for к in картинки["dance:" + о["id"]]]
-        път = tiles.намери_картинка(os.path.join("persons", о["id"] + "_play.png"))
+        път = tiles.намери_картинка(os.path.join("persons", файл + "_play.png"))
         if път:                                  # поза "свири": лист 128x64, 2 кадъра
             лист = pygame.image.load(път)
             лист = лист.convert_alpha() if има_прозорец else лист

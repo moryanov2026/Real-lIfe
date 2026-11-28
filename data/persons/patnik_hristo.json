@@ -1,0 +1,25 @@
+{
+  "id": "patnik_hristo",
+  "name": "търговецът Христо от Пловдив",
+  "role": "пътник",
+  "color": [
+    150,
+    90,
+    70
+  ],
+  "start": [
+    0,
+    11
+  ],
+  "map": "selo",
+  "age": 50,
+  "traits": [
+    "разказва за града",
+    "търси нови стоки"
+  ],
+  "likes": {
+    "food": "agneshko",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

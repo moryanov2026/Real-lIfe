@@ -1,0 +1,24 @@
+{
+  "id": "goshko",
+  "name": "Гошко",
+  "role": "ученик",
+  "color": [
+    110,
+    170,
+    90
+  ],
+  "start": [
+    11,
+    5
+  ],
+  "map": "selo",
+  "age": 10,
+  "traits": [
+    "мечтае да стане ковач"
+  ],
+  "likes": {
+    "food": "lyutenitsa",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

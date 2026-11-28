@@ -1,0 +1,52 @@
+{
+ "_бележка": "Картинките за наследниците (make_naslednitsi.py): <id>_alt е другият пол на героя; jitel_* - пораснали деца.",
+ "другия_пол": [
+  "chistach",
+  "darvodelets",
+  "direktor",
+  "dyado_kole",
+  "gotvach",
+  "granchar",
+  "izkupvach_dimo",
+  "kasier",
+  "kmet",
+  "kovach",
+  "krachmar",
+  "lovets_boris",
+  "lozar",
+  "otets_nikola",
+  "ovchar",
+  "patnik_angel",
+  "patnik_hristo",
+  "patnik_kiril",
+  "patnik_nedelya",
+  "patnik_niki",
+  "pchelar",
+  "pekar",
+  "poshtalyon",
+  "prodavach",
+  "ribar",
+  "selyanin",
+  "shivachka",
+  "snabditel",
+  "targovets_gosho",
+  "targovka_pena",
+  "uchitel",
+  "uchitel_atanas",
+  "uchitel_iliev",
+  "uchitel_petrova",
+  "vodenichar",
+  "znaharka",
+  "zvanar"
+ ],
+ "м": [
+  "jitel_m1",
+  "jitel_m2",
+  "jitel_m3"
+ ],
+ "ж": [
+  "jitel_zh1",
+  "jitel_zh2",
+  "jitel_zh3"
+ ]
+}

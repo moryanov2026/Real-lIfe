@@ -1,0 +1,25 @@
+{
+  "id": "mimi",
+  "name": "Мими",
+  "role": "ученик",
+  "color": [
+    230,
+    130,
+    170
+  ],
+  "start": [
+    35,
+    18
+  ],
+  "map": "selo",
+  "age": 8,
+  "traits": [
+    "любопитна",
+    "пита за всичко"
+  ],
+  "likes": {
+    "food": "boyadisani_yaytsa",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

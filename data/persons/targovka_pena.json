@@ -1,0 +1,25 @@
+{
+  "id": "targovka_pena",
+  "name": "леля Пена",
+  "role": "търговец",
+  "color": [
+    90,
+    150,
+    80
+  ],
+  "start": [
+    54,
+    15
+  ],
+  "map": "selo",
+  "age": 45,
+  "traits": [
+    "приказлива",
+    "хвали стоката си"
+  ],
+  "likes": {
+    "food": "lyutenitsa",
+    "music": "pravo_horo",
+    "hobby": "панаирите"
+  }
+}

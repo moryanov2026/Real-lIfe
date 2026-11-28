@@ -472,5 +472,485 @@
     "w": 1,
     "h": 1,
     "solid": false
+  },
+  "kovachnitsa": {
+    "layer": "object",
+    "w": 5,
+    "h": 3,
+    "solid": true
+  },
+  "poshtenska_kutiya": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "loza": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "kosher": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "sergia_panair": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "izba": {
+    "layer": "object",
+    "w": 4,
+    "h": 3,
+    "solid": true
+  },
+  "kaca": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "kazan": {
+    "layer": "object",
+    "w": 2,
+    "h": 2,
+    "solid": true
+  },
+  "loza_0": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "loza_1": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "loza_2": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "loza_3": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "darvo_zima": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "darvo_prolet": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "darvo_lyato": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "darvo_esen": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "reka": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "reka_led": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "kei": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "trastika": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "vodenitsa": {
+    "layer": "object",
+    "w": 3,
+    "h": 2,
+    "solid": true
+  },
+  "vodenichno_kolelo": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "pekarna": {
+    "layer": "object",
+    "w": 4,
+    "h": 3,
+    "solid": true
+  },
+  "koshara": {
+    "layer": "object",
+    "w": 4,
+    "h": 2,
+    "solid": true
+  },
+  "koshara_ostrigani": {
+    "layer": "object",
+    "w": 4,
+    "h": 2,
+    "solid": true
+  },
+  "kolibka": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "most": {
+    "layer": "object",
+    "w": 2,
+    "h": 2,
+    "solid": false
+  },
+  "bor": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "bor_pan": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "shivachnitsa": {
+    "layer": "object",
+    "w": 4,
+    "h": 3,
+    "solid": true
+  },
+  "kmetstvo": {
+    "layer": "object",
+    "w": 4,
+    "h": 3,
+    "solid": true
+  },
+  "uchilishte": {
+    "layer": "object",
+    "w": 4,
+    "h": 3,
+    "solid": true
+  },
+  "darvodelnitsa": {
+    "layer": "object",
+    "w": 4,
+    "h": 2,
+    "solid": true
+  },
+  "cheshma": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "peyka": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "fener": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "stroezh": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "stroezh2": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "stalbi": {
+    "layer": "object",
+    "w": 1,
+    "h": 2,
+    "solid": true
+  },
+  "leglo": {
+    "layer": "object",
+    "w": 1,
+    "h": 2,
+    "solid": true
+  },
+  "leglo_razbito": {
+    "layer": "object",
+    "w": 1,
+    "h": 2,
+    "solid": true
+  },
+  "carpet_cherga": {
+    "layer": "floor",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "cherna_duska": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "chin": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "chuval": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "nakovalnya": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ognishte": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "rafti_ikona": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "stan": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "tezgyah": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "akvarium": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "carpet_tepih": {
+    "layer": "floor",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "gim_kon": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "globus": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "instrumenti": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "lostove": {
+    "layer": "object",
+    "w": 1,
+    "h": 2,
+    "solid": true
+  },
+  "rafti_knigi": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "topki": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "zname": {
+    "layer": "object",
+    "w": 1,
+    "h": 2,
+    "solid": true
+  },
+  "kolibka_z": {
+    "layer": "object",
+    "w": 3,
+    "h": 2,
+    "solid": true
+  },
+  "rafti_otvari": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "susilnya": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "vhod_mina": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "podpora": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "floor_mina": {
+    "layer": "floor",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "kolichka": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ruda_kalay": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ruda_med": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ruda_prazna": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ruda_srebro": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ruda_vaglishta": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ruda_zhelyazo": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "ruda_zlato": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "skala": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "grancharnitsa": {
+    "layer": "object",
+    "w": 4,
+    "h": 3,
+    "solid": true
+  },
+  "pech_granchar": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "floor_glina": {
+    "layer": "floor",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "kolelo_granchar": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "kup_glina": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "rafti_grantsi": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
   }
 }

@@ -1,0 +1,25 @@
+{
+  "id": "uchitel_petrova",
+  "name": "госпожа Петрова",
+  "role": "учител",
+  "color": [
+    180,
+    120,
+    150
+  ],
+  "start": [
+    4,
+    11
+  ],
+  "map": "selo",
+  "age": 39,
+  "traits": [
+    "пътувала е до морето и до Рила",
+    "носи глобус"
+  ],
+  "likes": {
+    "food": "tarator",
+    "music": "pravo_horo",
+    "hobby": "карти"
+  }
+}

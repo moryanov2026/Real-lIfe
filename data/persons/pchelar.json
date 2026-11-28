@@ -1,0 +1,25 @@
+{
+  "id": "pchelar",
+  "name": "пчеларката баба Мара",
+  "role": "пчелар",
+  "color": [
+    240,
+    200,
+    60
+  ],
+  "start": [
+    60,
+    9
+  ],
+  "map": "selo",
+  "age": 67,
+  "traits": [
+    "говори на пчелите",
+    "никога не я жилят"
+  ],
+  "likes": {
+    "food": "boyadisani_yaytsa",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

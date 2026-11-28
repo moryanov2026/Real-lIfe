@@ -1,0 +1,25 @@
+{
+  "id": "poshtalyon",
+  "name": "пощальонът Митко",
+  "role": "пощальон",
+  "color": [
+    80,
+    120,
+    190
+  ],
+  "start": [
+    1,
+    11
+  ],
+  "map": "selo",
+  "age": 30,
+  "traits": [
+    "бърз",
+    "знае всички новини"
+  ],
+  "likes": {
+    "food": "shopska",
+    "music": "pravo_horo",
+    "hobby": "колелото"
+  }
+}

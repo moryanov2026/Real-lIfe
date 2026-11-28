@@ -21,6 +21,11 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import pygame
 
 import net
+import klient_novo
+import klient_novo2
+import klient_novo3
+import klient_novo4
+import klient_novo5
 import poruchki
 import render
 import sklad
@@ -78,7 +83,8 @@ class Връзка:
             pass
 
 
-class Игра:
+class Игра(klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
+           klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин):
     def __init__(self, шрифт, шрифт_малък, шрифт_голям):
         self.шрифт, self.малък, self.голям = шрифт, шрифт_малък, шрифт_голям
         self.екран_вид = "меню"              # меню / избор / игра
@@ -129,6 +135,11 @@ class Игра:
         self.семе = 0                        # Tab: кое семе сее селянинът
         self.покажи_пазар = False            # P = пазарът и магазинът
         self.упр = {}                        # цени, заплати, пакети, уволнени, звезди, мнения (от сървъра)
+        self._ново_начало()                  # ковач, поща (J), лозе, пазарен ден (klient_novo.py)
+        self._ново2_начало()                 # пекарна, риболов, природа, животни (klient_novo2.py)
+        self._ново3_начало()                 # шивачница, кметство, училище, дърводелница (klient_novo3.py)
+        self._ново4_начало()                 # ханът, Книгата на селото (H), постиженията (klient_novo4.py)
+        self._ново5_начало()                 # уменията и талантите (L) (klient_novo5.py)
 
     # ---------- свързване ----------
     def играй_сам(self):
@@ -193,6 +204,11 @@ class Игра:
                 self.картинки = render.зареди_картинки(self.плочки, с["persons"])
                 self.екран_вид = "избор"
                 self.съобщение = ""
+                self._лоза_етапи = None
+                self._сезон_дървета = None
+                self._река_лед = self._остригани = None
+                self._пънове = self._строежи = None
+                self._стълби = None
             elif т == "state":
                 self._ново_състояние(с)
             elif т == "picked":
@@ -240,6 +256,11 @@ class Игра:
         self.ферма = с.get("farm", self.ферма)
         self.магазин = с.get("shop", self.магазин)
         self.църква = с.get("church", self.църква)
+        self._ново_състояние_ново(с)
+        self._ново2_състояние(с)
+        self._ново3_състояние(с)
+        self._ново4_състояние(с)
+        self._ново5_състояние(с)
         for п in с["persons"]:
             стар = self.персони.get(п["id"])
             нов = dict(self.описания.get(п["id"], {}))
@@ -259,6 +280,10 @@ class Игра:
             if стар and стар.get("map") != п.get("map"):   # мина през врата: без плъзгане
                 нов["от_x"], нов["от_y"] = п["x"], п["y"]
             self.персони[п["id"]] = нов
+        живи = {п["id"] for п in с["persons"]}
+        for пид in [пид for пид in self.персони if пид not in живи]:   # почина (мястото му пое наследник)
+            del self.персони[пид]
+            self.описания.pop(пид, None)
         аз = self.персони.get(self.мое_id)
         if аз and аз.get("map", "krachma") != self.моя_карта and аз.get("map") in self.карти:
             self.моя_карта = аз["map"]               # минах през вратата: другата карта
@@ -342,6 +367,8 @@ class Игра:
                                      True, (200, 200, 200)), (40, 70))
         y = 100
         for пид, о in self.описания.items():
+            if о.get("role") == "бебе":         # бебетата не се играят (zhivot.py)
+                continue
             п = self.персони.get(пид, {})
             зает = п.get("ctrl") == "human"
             rect = pygame.Rect(40, y, 944, 36)
@@ -370,6 +397,9 @@ class Игра:
             копие = dict(п)
             копие["x"], копие["y"] = x, y
             рисувани.append(копие)
+        гост = self.гост_вътре()                 # стопанинът у дома си (klient_novo5.py)
+        if гост:
+            рисувани.append(гост)
         return рисувани
 
     def изглед_около_мен(self, повърхност):
@@ -411,6 +441,7 @@ class Игра:
                     к = render.картинка_растение(име)
                     if к:
                         под.append((к, x * tiles.ПЛОЧКА, y * tiles.ПЛОЧКА, жадно))
+        под = self._под_ново(кам_x, кам_y, ш, в) + под + self.под_билки()   # снегът, билките в гората
         render.нарисувай_карта(екран, self.карта, self.плочки, self.картинки, кам_x, кам_y, рисувани, под)
         for (x, y) in (self.мръсни if self.моя_карта == "krachma" else []):   # мръсните чинии по масите
             екран.blit(render.картинка_предмет("chiniya_mrasna", 32), (int(x) - 16 - кам_x, int(y) - 16 - кам_y))
@@ -430,13 +461,14 @@ class Игра:
                              (690, 10, int(енергия * 1.5), 14))
             if енергия < 30:
                 екран.blit(self.малък.render("уморен - седни (F)", True, (255, 180, 90)), (690, 26))
+            self.нарисувай_нужди(екран)            # глад, жажда, радост, здраве, години (klient_novo5.py)
         хора = sum(1 for п in рисувани if п.get("ctrl") == "human")
         екран.blit(self.малък.render("Играчи: %d" % хора, True, (200, 200, 200)), (860, 9))
         if self.адрес_за_класа:
             н = self.шрифт.render("Адрес за учениците: %s" % self.адрес_за_класа, True, (255, 220, 60))
             екран.blit(н, (10, в - 30))
         if аз and self.моя_роля() != "музикант":
-            н = self.малък.render("F = седни / стани     P = пазар" + ("     K = склад" if not poruchki.гост(self.моя_роля(), self.меню) else "")
+            н = self.малък.render("F = седни / стани     J = писма     H = книгата     L = умения     P = пазар" + ("     K = склад" if not poruchki.гост(self.моя_роля(), self.меню) else "")
                                   + ("     M = управление" if self.моя_роля() == "собственик" else ""),
                                   True, (230, 220, 200))
             екран.blit(н, (ш - н.get_width() - 12, в - 26))
@@ -498,8 +530,9 @@ class Игра:
             if к:
                 т = self.шрифт.render("Дин-дон!", True, (255, 240, 160))
                 екран.blit(т, (к[0] * 64 + 32 - кам_x - т.get_width() // 2, к[1] * 64 - 300 - кам_y))
-        if self.моя_карта in ("selo", "magazin", "tsarkva"):
-            т = self.малък.render({"selo": "Селото", "magazin": "Магазинът", "tsarkva": "Църквата"}[self.моя_карта], True, (230, 230, 200))
+        if self.моя_карта in ("selo", "magazin", "tsarkva", "han") or self.карта_вътре():
+            т = self.малък.render({"selo": "Селото", "magazin": "Магазинът", "tsarkva": "Църквата", "han": "Ханът (горе)"}.get(
+                self.моя_карта) or self.карта_вътре().get("заглавие", ""), True, (230, 230, 200))
             екран.blit(т, (ш // 2 - т.get_width() // 2, 38))
         if self.моя_карта == "selo" and getattr(self, "село_инфо", None):
             for ключ, текст in (("кокошарник", "яйца: %d" % self.ферма.get("eggs", 0)), ("крава", "мляко!" if self.ферма.get("cow") else "")):
@@ -507,6 +540,10 @@ class Игра:
                 if к and текст:
                     т = self.малък.render(текст, True, (255, 250, 220))
                     екран.blit(т, (к[0] * 64 + 32 - кам_x - т.get_width() // 2, к[1] * 64 - 40 - кам_y))
+        self._нарисувай_ново(екран, кам_x, кам_y)
+        self._нарисувай_ново2(екран, кам_x, кам_y)
+        self._нарисувай_ново3(екран, кам_x, кам_y)
+        self.нарисувай_надписи_вътре(екран, кам_x, кам_y)   # имената на стаите в училището (klient_novo5.py)
         if self.нощ > 0:                          # нощ: всички спят
             тъмно = pygame.Surface((ш, в), pygame.SRCALPHA)
             тъмно.fill((8, 10, 30, int(200 * min(1.0, self.нощ / 1.5))))
@@ -519,10 +556,18 @@ class Игра:
             self._нарисувай_пазар(екран)
         if self.управление is not None:
             self._нарисувай_управление(екран)
+        if self.тетрадка is not None:
+            self._нарисувай_тетрадка(екран)
+        if self.книга is not None:
+            self._нарисувай_книга(екран)
+        if self.ум_панел is not None:
+            self._нарисувай_умения(екран)
         if self.отчет:
             self._нарисувай_отчет(екран)
-        if self.известие and time.perf_counter() < self.известие[1]:
+        if self.известие and time.perf_counter() < self.известие[1] and self.книга is None and self.тетрадка is None and self.ум_панел is None:
             н = self.голям.render(self.известие[0], True, (255, 230, 120))
+            if н.get_width() > ш - 40:                 # дълго съобщение: по-малки букви
+                н = self.шрифт.render(self.известие[0], True, (255, 230, 120))
             фон = pygame.Surface((н.get_width() + 24, н.get_height() + 12), pygame.SRCALPHA)
             фон.fill((0, 0, 0, 170))
             екран.blit(фон, фон.get_rect(center=(ш // 2, 90)))
@@ -582,12 +627,26 @@ class Игра:
             self.отчет = None                    # прочетох отчета
         elif self.екран_вид == "игра" and self.управление is not None:
             self._клавиш_управление(к)
+        elif self.екран_вид == "игра" and self.книга is not None:
+            self.клавиш_книга(к)
+        elif self.екран_вид == "игра" and self.ум_панел is not None:
+            self.клавиш_умения(к)
+        elif self.екран_вид == "игра" and к == pygame.K_l and not self.строене:
+            self.отвори_умения()
+        elif self.екран_вид == "игра" and к == pygame.K_h and not self.строене:
+            self.отвори_книга()
+        elif self.екран_вид == "игра" and self.тетрадка is not None:
+            self.клавиш_тетрадка(к)
+        elif self.екран_вид == "игра" and к == pygame.K_j and not self.строене:
+            self.отвори_тетрадка()
         elif self.екран_вид == "игра" and к == pygame.K_m and not self.строене:
             if self.моя_роля() == "собственик":
                 self.управление = {"раздел": 0, "ред": 0}
                 self.покажи_склад = False
             else:
                 self.известие = ("Само собственикът управлява кръчмата (M)", time.perf_counter() + 2.5)
+        elif self.екран_вид == "игра" and к == pygame.K_TAB and self.tab_ново():
+            pass                                 # друг кандидат на изборите / друго изделие на дърводелеца
         elif self.екран_вид == "игра" and к == pygame.K_TAB and self.моя_роля() in ("селянин", "собственик") and self.ферма.get("seeds"):
             self.семе = (self.семе + 1) % len(self.ферма["seeds"])
             self.известие = ("Семе: %s" % self._име_продукт(self._семе()), time.perf_counter() + 1.5)
@@ -620,9 +679,11 @@ class Игра:
                 self.връзка.прати({"t": "order_song"})   # кажи на музиканта да свири / да спре
             else:
                 _, действие, предмет = self._какво_прави_e(рисувани, аз)
-                if действие in ("cook", "wash", "milk", "till", "church"):
+                if действие in ("cook", "wash", "milk", "till", "church", "mini"):
                     import gotvene
                     gotvene.УМОРА = max(0.0, min(1.0, (30 - (аз or {}).get("energy", 100)) / 30.0))
+                    gotvene.ТЪПО = self.тъпота_за() if действие == "cook" else {}
+                    gotvene.ЛЕСНО = self.лесно_за(действие, предмет)   # уменията: по-високо ниво = по-лесно
                 if действие == "cook":                   # приготвяне: мини игра (gotvene.py)
                     import gotvene
                     self.готвене = gotvene.Готвене(предмет)   # избор на ястие, после рецептата стъпка по стъпка
@@ -631,6 +692,12 @@ class Игра:
                     вид = {"bells": "камбани", "candles": "свещи", "сватба": "венчавка", "кръщене": "кръщене"}[предмет]
                     име = {"bells": "Камбаните", "candles": "Свещите", "сватба": "Венчавка", "кръщене": "Кръщене"}[предмет]
                     self.готвене = gotvene.Стъпка("_church_" + предмет, име, вид=вид)
+                elif действие == "mini":                 # ковач, поща, лозе, казан, пчели, пазарлък (gotvene2.py)
+                    import gotvene
+                    self.готвене = gotvene.Стъпка("_mini_" + предмет["op"], предмет["име"], вид=предмет["вид"],
+                                                  настройки=предмет.get("настр"))
+                elif действие == "send":                 # без мини игра: гласуване, пазарният ден
+                    self.връзка.прати(предмет)
                 elif действие == "milk":                 # кравата: мини игра "Доене"
                     import gotvene
                     self.готвене = gotvene.Стъпка("_mlyako", "Доене", вид="доене")
@@ -778,6 +845,9 @@ class Игра:
             elif self.готвене.резултат and self.връзка and self.готвене.резултат["item"].startswith("_church_"):
                 self.връзка.прати({"t": "church", "op": self.готвене.резултат["item"][8:],
                                    "quality": self.готвене.резултат["quality"]})
+            elif self.готвене.резултат and self.връзка and self.готвене.резултат["item"].startswith("_mini_"):
+                self.връзка.прати({"t": "mini", "op": self.готвене.резултат["item"][6:],
+                                   "quality": self.готвене.резултат["quality"], "extra": self.готвене.резултат.get("extra")})
             elif self.готвене.резултат and self.връзка and self.готвене.резултат["item"] == "_mlyako":
                 self.връзка.прати({"t": "milk", "quality": self.готвене.резултат["quality"]})
             elif self.готвене.резултат and self.връзка and self.готвене.резултат["item"] == "_kasa":
@@ -790,15 +860,33 @@ class Игра:
     def _какво_прави_e(self, рисувани, аз):
         """Какво ще направи E точно сега: (подсказка, "cook"/"use"/None, предмет)."""
         т = self._какво_прави_e_текст(рисувани, аз)
+        if not т and аз:                              # нищо друго: чирак при майстор или ръката на някого
+            т = self._чирак_e(аз) or self._предложение_e(аз) or т
         return т if isinstance(т, tuple) else (т, None, None)
 
     def _какво_прави_e_текст(self, рисувани, аз):
         if not аз or self.моя_роля() == "музикант":
             return ""
+        вътре = self._вътре_e(аз)                # в къща: почивка, гостуване (klient_novo5.py)
+        if вътре is not None:
+            return вътре
+        стаи = self._училище_стаи_e(аз)          # библиотека, столова, салон, тоалетни (klient_novo5.py)
+        if стаи is not None:
+            return стаи
+        гора = self._гора_e(аз) or (self._мина_e(аз) if self.моя_роля() != "ковач" else None)   # билки, отвари, мината
+        if гора is not None:
+            return гора
         предмети = self.меню.get("предмети", {})
         име = lambda к: предмети.get(к, {}).get("име", к)
         роля = self.моя_роля()
         if poruchki.гост(роля, self.меню):
+            if self.моя_карта != "krachma":
+                ж = self._живот_e(аз, роля)            # вода, хляб (zhivot.py)
+                if ж:
+                    return ж
+                риба = self._нови2_e(аз, роля)          # риболов (всеки може да лови и да се учи)
+                if риба:
+                    return риба
             if аз.get("want"):
                 return "Чакаш: %s" % име(аз["want"])
             if аз.get("sit") and not аз.get("eat"):
@@ -832,15 +920,19 @@ class Игра:
                 return "E = вземи %s" % име(с["item"]).lower()
         искани = {п.get("want") for п in рисувани if п.get("want") and п.get("sit")}
         свободни = [б for б in близки if (б[1], б[2]) not in готови]
-        мои = [б for б in свободни if роля in предмети.get(б[3], {}).get("кой", [])]
+        мои = [б for б in свободни if роля in предмети.get(б[3], {}).get("кой", [])
+               and б[3] not in self.заключени_кл]                     # рецептата още не е научена (уменията)
         мои.sort(key=lambda б: (б[3] not in искани, б[0]))           # първо това, което гостите чакат
         if мои:                                                    # всичко, което мога да сготвя тук
             избор = []
             for б in мои:
                 if б[3] not in [и[0] for и in избор]:
                     избор.append((б[3], име(б[3]), б[3] in искани))
-            може = [и for и in избор if not self._липсват(и[0])]    # само ако има продукти и чиния
+            може = [и for и in избор if not self._липсват(и[0]) and not self.причина_инструмент(и[0])]
             if not може:
+                причина = self.причина_инструмент(избор[0][0])
+                if причина and not self._липсват(избор[0][0]):
+                    return "%s: %s" % (избор[0][1], причина)
                 return "%s: няма %s" % (избор[0][1], ", ".join(self._липсват(избор[0][0])).lower())
             избор = може
             if len(избор) == 1:
@@ -963,6 +1055,18 @@ class Игра:
         д = self.склад_данни
         if роля in ("свещеник", "звънар"):
             return self._църква_e(аз, роля)
+        ново = self._нови4_e(аз, роля)
+        if ново is None:
+            ново = self._нови2_e(аз, роля)
+        if ново is None:
+            ново = self._нови3_e(аз, роля)
+        if ново is None:
+            ново = self._нови_e(аз, роля)
+        if ново is not None:
+            return ново
+        ж = self._живот_e(аз, роля)                # вода, хляб, обяд за персонала (klient_novo5.py)
+        if ж:
+            return ж
         if self.моя_карта == "selo" and getattr(self, "село_инфо", None) is None:
             self._ферма_e(аз, роля)                    # зарежда data/selo.json
         if self.моя_карта == "selo" and роля in ("селянин", "собственик"):
@@ -1133,7 +1237,7 @@ class Игра:
         продукти = list(д.get("продукти", {}).items())
         ш, в = екран.get_size()
         редове = (len(продукти) + 1) // 2
-        кутия = pygame.Rect(0, 0, 640, 120 + редове * 30)
+        кутия = pygame.Rect(0, 0, 640, 150 + редове * 30)
         кутия.center = (ш // 2, в // 2)
         фон = pygame.Surface(кутия.size, pygame.SRCALPHA)
         фон.fill((24, 16, 10, 235))
@@ -1151,6 +1255,7 @@ class Игра:
             т = self.малък.render(str(брой), True, цвят)
             екран.blit(т, (x + 280 - т.get_width(), y + 3))
         y = кутия.bottom - 54
+        self._нарисувай_инструменти(екран, кутия.x + 20, y - 30)
         мръсни = len(self.мръсни)
         екран.blit(self.малък.render("Чисти чинии: %d     Мръсни по масите: %d" % (self.чисти_чинии, мръсни),
                                      True, (190, 220, 255)), (кутия.x + 20, y))

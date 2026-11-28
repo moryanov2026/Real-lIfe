@@ -1,0 +1,24 @@
+{
+  "id": "darvodelets",
+  "name": "майстор Пешо",
+  "role": "дърводелец",
+  "color": [
+    160,
+    110,
+    60
+  ],
+  "start": [
+    53,
+    10
+  ],
+  "map": "selo",
+  "age": 46,
+  "traits": [
+    "мери два пъти, реже веднъж"
+  ],
+  "likes": {
+    "food": "bob",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

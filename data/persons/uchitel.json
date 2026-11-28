@@ -1,0 +1,25 @@
+{
+  "id": "uchitel",
+  "name": "учителката Веселина",
+  "role": "учител",
+  "color": [
+    120,
+    160,
+    210
+  ],
+  "start": [
+    2,
+    10
+  ],
+  "map": "selo",
+  "age": 35,
+  "traits": [
+    "търпелива",
+    "обича да разказва"
+  ],
+  "likes": {
+    "food": "shopska",
+    "music": "pravo_horo",
+    "hobby": ""
+  }
+}

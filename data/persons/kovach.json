@@ -1,0 +1,25 @@
+{
+  "id": "kovach",
+  "name": "майстор Желязко",
+  "role": "ковач",
+  "color": [
+    90,
+    70,
+    60
+  ],
+  "start": [
+    41,
+    6
+  ],
+  "map": "selo",
+  "age": 48,
+  "traits": [
+    "силен",
+    "говори малко, но точно"
+  ],
+  "likes": {
+    "food": "agneshko",
+    "music": "pravo_horo",
+    "hobby": "желязото"
+  }
+}
