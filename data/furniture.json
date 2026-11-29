@@ -79,6 +79,16 @@
       "shelf"
      ],
      "цена": 30
+    },
+    {
+     "име": "Витрина",
+     "варианти": [
+      "vitrina",
+      "vitrina_left",
+      "vitrina_up",
+      "vitrina_right"
+     ],
+     "цена": 60
     }
    ]
   },

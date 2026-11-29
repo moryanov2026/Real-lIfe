@@ -54,6 +54,8 @@ REM Ne sa nuzhni na samata igra, zatova ako ne stanat, igrata pak raboti.
 echo.
 echo Instaliram librosa i ffmpeg za pesen.bat ^(moje da otneme nyakolko minuti^)...
 %PY% -m pip install --prefer-binary librosa imageio-ffmpeg
+REM scipy i pillow - za tools\heroi_hd (geroite v dvoen razmer)
+%PY% -m pip install --prefer-binary scipy pillow
 if errorlevel 1 (
   echo VNIMANIE: librosa ne se instalira. Igrata raboti, no pesen.bat - ne.
 )

@@ -21,6 +21,7 @@
     ["floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor", "floor"]
   ],
   "objects": [
+    {"name": "vitrina", "x": 10, "y": 2},
     {"name": "wall", "x": 0, "y": 0},
     {"name": "wall", "x": 1, "y": 0},
     {"name": "wall", "x": 2, "y": 0},
@@ -113,7 +114,6 @@
     {"name": "wall", "x": 21, "y": 14},
     {"name": "wall", "x": 22, "y": 14},
     {"name": "wall", "x": 31, "y": 14},
-    {"name": "table_big_v", "x": 12, "y": 6},
     {"name": "wall", "x": 23, "y": 0},
     {"name": "wall", "x": 24, "y": 0},
     {"name": "wall", "x": 25, "y": 0},
@@ -141,6 +141,10 @@
     {"name": "stove", "x": 19, "y": 2},
     {"name": "cauldron", "x": 13, "y": 2},
     {"name": "sink", "x": 20, "y": 2},
-    {"name": "shelf", "x": 22, "y": 2}
+    {"name": "shelf", "x": 22, "y": 2},
+    {"name": "table_big", "x": 12, "y": 5},
+    {"name": "bench_up", "x": 12, "y": 6},
+    {"name": "bench", "x": 12, "y": 4},
+    {"name": "chair_down", "x": 13, "y": 10}
   ]
 }

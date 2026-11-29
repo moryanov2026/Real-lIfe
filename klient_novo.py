@@ -8,6 +8,8 @@ import time
 
 import pygame
 
+import render
+
 import kovach
 import tiles
 
@@ -214,21 +216,16 @@ class НовоКлиентМиксин:
         if self.панаир.get("today"):
             т = self.малък.render("Пазарен ден - търговците са на източния площад (8-14 ч.)" if self.панаир.get("on")
                                   else "Днес е пазарен ден (8-14 ч.)", True, (150, 230, 255))
-            екран.blit(т, (10, 78))
+            render.ред_с_фон(екран, т, 10, 120)
         if self.поща.get("letters"):
             т = self.малък.render("Нови писма: %d  (J = тетрадката)" % len(self.поща["letters"]), True, (255, 220, 120))
-            екран.blit(т, (10, 98))
+            render.ред_с_фон(екран, т, 10, 160)
         if self.моя_карта != "selo":
             return
         инфо = self._инфо()
 
-        def табела(клетка, текст, нагоре=40):
-            т = self.малък.render(текст, True, (255, 250, 220))
-            x, y = клетка[0] * 64 + 32 - кам_x - т.get_width() // 2, клетка[1] * 64 - нагоре - кам_y
-            фон = pygame.Surface((т.get_width() + 8, т.get_height() + 2), pygame.SRCALPHA)
-            фон.fill((0, 0, 0, 120))
-            екран.blit(фон, (x - 4, y - 1))
-            екран.blit(т, (x, y))
+        def табела(клетка, текст, нагоре=40, цвят=(255, 250, 220)):
+            self.табела_свят(клетка, текст, нагоре, цвят)   # закачена за света (main.py)
 
         if инфо.get("ковачница") and self.ков.get("queue"):
             табела(инфо["ковачница"], "за поправка: %d" % len(self.ков["queue"]), 220)

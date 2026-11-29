@@ -175,6 +175,12 @@ def зареди_картинки(плочки):
         if път:
             к = pygame.image.load(път)
             картинки[име] = к.convert_alpha() if има_прозорец else к
+    import zoom
+    for име in list(картинки):                     # подробна версия (assets/hd/<име>.png, 128 на плочка) - нея
+        път = os.path.join(ПАПКА_КАРТИНКИ, "hd", име + ".png")
+        if os.path.exists(път):
+            к = pygame.image.load(път)
+            картинки[име] = zoom.остър(к.convert_alpha() if има_прозорец else к)
     return картинки
 
 

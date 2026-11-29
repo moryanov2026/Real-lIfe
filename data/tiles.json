@@ -46,7 +46,7 @@
     "w": 2,
     "h": 1,
     "solid": false,
-    "dy": 30
+    "dy": 30, "sort_dy": 0
   },
   "cash": {
     "layer": "object",
@@ -318,14 +318,14 @@
     "w": 2,
     "h": 1,
     "solid": false,
-    "dy": -36
+    "dy": -36, "sort_dy": -60
   },
   "table_big_v": {
     "layer": "object",
     "w": 1,
     "h": 2,
     "solid": true,
-    "sort_top": true
+    "sort_top": true, "sort_dy": 64
   },
   "chair_left": {
     "layer": "object",
@@ -338,14 +338,14 @@
     "w": 1,
     "h": 2,
     "solid": false,
-    "sort_top": true
+    "sort_top": true, "sort_dy": -40
   },
   "bench_left": {
     "layer": "object",
     "w": 1,
     "h": 2,
     "solid": false,
-    "sort_top": true
+    "sort_top": true, "sort_dy": -40
   },
   "grass": {
     "layer": "floor",
@@ -770,6 +770,30 @@
   "tezgyah": {
     "layer": "object",
     "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "vitrina": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "vitrina_up": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "vitrina_left": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "vitrina_right": {
+    "layer": "object",
+    "w": 1,
     "h": 1,
     "solid": true
   },
