@@ -952,5 +952,11 @@
     "w": 1,
     "h": 1,
     "solid": true
+  },
+  "tablo_obyavi": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
   }
 }

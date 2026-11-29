@@ -287,6 +287,7 @@
     {"name": "pekarna", "x": 15, "y": 20},
     {"name": "koshara", "x": 7, "y": 20},
     {"name": "kolibka", "x": 15, "y": 17},
-    {"name": "grancharnitsa", "x": 12, "y": 7}
+    {"name": "grancharnitsa", "x": 12, "y": 7},
+    {"name": "tablo_obyavi", "x": 26, "y": 5}
   ]
 }

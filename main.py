@@ -26,6 +26,7 @@ import klient_novo2
 import klient_novo3
 import klient_novo4
 import klient_novo5
+import klient_novo6
 import poruchki
 import render
 import sklad
@@ -83,7 +84,7 @@ class Връзка:
             pass
 
 
-class Игра(klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
+class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
            klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин):
     def __init__(self, шрифт, шрифт_малък, шрифт_голям):
         self.шрифт, self.малък, self.голям = шрифт, шрифт_малък, шрифт_голям
@@ -139,7 +140,8 @@ class Игра(klient_novo.НовоКлиентМиксин, klient_novo2.Нов
         self._ново2_начало()                 # пекарна, риболов, природа, животни (klient_novo2.py)
         self._ново3_начало()                 # шивачница, кметство, училище, дърводелница (klient_novo3.py)
         self._ново4_начало()                 # ханът, Книгата на селото (H), постиженията (klient_novo4.py)
-        self._ново5_начало()                 # уменията и талантите (L) (klient_novo5.py)
+        self._ново5_начало()
+        self._ново6_начало()                 # дървото на уменията, сърцата, таблото (klient_novo6.py)                 # уменията и талантите (L) (klient_novo5.py)
 
     # ---------- свързване ----------
     def играй_сам(self):
@@ -261,6 +263,7 @@ class Игра(klient_novo.НовоКлиентМиксин, klient_novo2.Нов
         self._ново3_състояние(с)
         self._ново4_състояние(с)
         self._ново5_състояние(с)
+        self._ново6_състояние(с)
         for п in с["persons"]:
             стар = self.персони.get(п["id"])
             нов = dict(self.описания.get(п["id"], {}))
@@ -497,6 +500,14 @@ class Игра(klient_novo.НовоКлиентМиксин, klient_novo2.Нов
         if текст and not self.строене:
             н = self.шрифт.render(текст, True, (255, 230, 150))
             екран.blit(н, (ш - н.get_width() - 12, в - 56))
+        g = self.подсказка_g(рисувани, аз) if not self.строене else ""
+        if g:                                          # G / V: сърцата (klient_novo6.py)
+            н = self.малък.render(g, True, (255, 200, 210))
+            y_g = в - 56 - (28 if текст else 0)
+            фон_g = pygame.Surface((н.get_width() + 12, н.get_height() + 4), pygame.SRCALPHA)
+            фон_g.fill((40, 10, 20, 150))
+            екран.blit(фон_g, (ш - н.get_width() - 18, y_g - 2))
+            екран.blit(н, (ш - н.get_width() - 12, y_g))
         if self.строене:
             self._нарисувай_строене(екран, кам_x, кам_y, ш, в)
         if self.ферма.get("season"):
@@ -667,6 +678,8 @@ class Игра(klient_novo.НовоКлиентМиксин, klient_novo2.Нов
             self.започни_строене()
         elif self.екран_вид == "игра" and к == pygame.K_ESCAPE:
             self.смени_персона()
+        elif self.екран_вид == "игра" and к in (pygame.K_g, pygame.K_v) and not self.строене:
+            self.клавиш_сърца(к)                      # G = поговори, V = подари (klient_novo6.py)
         elif self.екран_вид == "игра" and к == pygame.K_f:
             if self.връзка:
                 self.връзка.прати({"t": "sit"})
@@ -876,6 +889,9 @@ class Игра(klient_novo.НовоКлиентМиксин, klient_novo2.Нов
         гора = self._гора_e(аз) or (self._мина_e(аз) if self.моя_роля() != "ковач" else None)   # билки, отвари, мината
         if гора is not None:
             return гора
+        табло = self._табло_e(аз)                # таблото с поръчки на площада (klient_novo6.py)
+        if табло is not None:
+            return табло
         предмети = self.меню.get("предмети", {})
         име = lambda к: предмети.get(к, {}).get("име", к)
         роля = self.моя_роля()
