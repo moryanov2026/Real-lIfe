@@ -15,7 +15,10 @@ def пикселизирай(път, H, палитра=True):
     im = Image.open(път).convert('RGBA')
     w = max(1, round(im.width * H / im.height))
     мащаб = im.height / H
-    rgb_ = im.convert('RGB').filter(ImageFilter.MedianFilter(int(мащаб // 2) * 2 + 1))   # тъканта без шум
+    размер = int(мащаб // 2) * 2 + 1
+    rgb_ = im.convert('RGB')
+    if размер > 1:                                           # филтър 1x1 не прави нищо (а на някои компютри гърми)
+        rgb_ = rgb_.filter(ImageFilter.MedianFilter(размер))   # тъканта без шум
     im = Image.merge('RGBA', (*rgb_.split(), im.getchannel('A')))
     a = np.array(im).astype(float)
     a[..., :3] *= (a[..., 3:] / 255)                         # премултиплицирано - белият фон не изсветлява ръба

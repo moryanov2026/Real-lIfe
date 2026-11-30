@@ -205,12 +205,102 @@ def _сянка():
     return _СЯНКА[0]
 
 
+_ТЪМНИ = {}
+_КОН = {}
+
+
+def _кон_картинка(име):
+    if име not in _КОН:
+        път = os.path.join(tiles.ПАПКА_КАРТИНКИ, "kon", име + ".png")
+        try:
+            к = pygame.image.load(път)
+            _КОН[име] = к.convert_alpha() if pygame.display.get_surface() else к
+        except (OSError, pygame.error):
+            _КОН[име] = None
+    return _КОН[име]
+
+
+def нарисувай_на_кон(екран, п, картинки, x, y):
+    """Конят (и каруцата) под ездача; ездачът седи на гърба му."""
+    посока = п.get("dir", "down")
+    кадър = int(pygame.time.get_ticks() / 160) % 2 if п.get("walk") else 0
+    с_каруца = п.get("kon") == "к"
+    наляво = посока == "left"
+    if посока in ("left", "right"):
+        кон = _кон_картинка("kon_side_%d" % кадър)
+        каруца = _кон_картинка("karutsa_side") if с_каруца else None
+        if наляво:
+            кон = pygame.transform.flip(кон, True, False) if кон else None
+            каруца = pygame.transform.flip(каруца, True, False) if каруца else None
+        екран.blit(_сянка(), (x - 20, y - 11))
+        if каруца:
+            екран.blit(каруца, (x + (18 if наляво else -82), y - каруца.get_height() + 2))
+        if кон:
+            екран.blit(кон, (x - кон.get_width() // 2, y - кон.get_height() + 2))
+        седло_x, седло_y = x + (6 if наляво else -6), y - 40
+    else:
+        кон = _кон_картинка("kon_%s_%d" % ("up" if посока == "up" else "down", кадър))
+        каруца = _кон_картинка("karutsa_front") if с_каруца else None
+        if каруца and посока == "down":
+            екран.blit(каруца, (x - каруца.get_width() // 2, y - кон.get_height() - 8 if кон else y - 60))
+        екран.blit(_сянка(), (x - 20, y - 11))
+        if кон:
+            екран.blit(кон, (x - кон.get_width() // 2, y - кон.get_height() + 2))
+        седло_x, седло_y = x, y - 36
+    седи = картинки.get("sit:" + п["id"])
+    if седи:
+        кадри = седи.get(посока) or седи.get("down")
+        к = кадри[0] if кадри else None
+    else:
+        к = кадър_на_персона(dict(п, walk=False), картинки, 0)
+    if к is not None and п.get("cherno"):
+        к = тъмни_дрехи(к)
+    if к is not None:
+        if not седи:                                   # без седнал кадър: краката се скриват зад коня
+            к = к.subsurface((0, 0, к.get_width(), max(1, к.get_height() - 18)))
+        екран.blit(к, (седло_x - к.get_width() // 2, седло_y - к.get_height() + 14))
+    if посока == "up" and каруца:
+        екран.blit(каруца, (x - каруца.get_width() // 2, y - 20))
+
+
+def тъмни_дрехи(к):
+    """Същият кадър с тъмни дрехи: лицето и ръцете (кожата) остават, всичко друго потъмнява до черно-сиво."""
+    кл = id(к)
+    if кл in _ТЪМНИ and _ТЪМНИ[кл][0] is к:
+        return _ТЪМНИ[кл][1]
+    import zoom
+    н = pygame.Surface.copy(к)                  # истинските пиксели (подробните картинки са HD пъти по-големи)
+    try:
+        import numpy as np
+        rgb = pygame.surfarray.pixels3d(н)
+        r, g, b = (rgb[..., 0].astype(np.int16), rgb[..., 1].astype(np.int16), rgb[..., 2].astype(np.int16))
+        кожа = (r > 95) & (g > 55) & (b > 30) & (r > g) & (g >= b) & ((r - b) > 40) & ((r - g) > 12) & ((r - g) < 90)
+        сиво = ((r + g + b) // 3 * 0.42 + 6).astype(np.int16)
+        for ки, доб in ((0, 0), (1, 1), (2, 6)):
+            канал = rgb[..., ки]
+            канал[~кожа] = np.clip(сиво[~кожа] + доб, 0, 255).astype(np.uint8)
+        del rgb
+    except Exception:                            # без numpy: всичко малко по-тъмно
+        н.fill((95, 95, 105), special_flags=pygame.BLEND_RGB_MULT)
+    if isinstance(к, zoom.Остър):
+        н = zoom.остър(н)
+    if len(_ТЪМНИ) > 3000:
+        _ТЪМНИ.clear()
+    _ТЪМНИ[кл] = (к, н)
+    return н
+
+
 def нарисувай_персона(екран, п, картинки, кам_x, кам_y):
     """п е речник с x, y (краката), id, color."""
     x, y = int(п["x"]) - кам_x, int(п["y"]) - кам_y
     if not п.get("sit"):                        # седналият няма сянка на пода (столът е под него)
         екран.blit(_сянка(), (x - 20, y - 11))   # сянката се рисува от кода, не е в картинката: мека, полупрозрачна
+    if п.get("kon"):                            # на кон (и с каруца) - selo3.py
+        нарисувай_на_кон(екран, п, картинки, x, y)
+        return
     к = кадър_на_персона(п, картинки, pygame.time.get_ticks() / 1000.0)
+    if к and п.get("cherno"):                   # тъмните (траурни) дрехи - временни, по избор
+        к = тъмни_дрехи(к)
     if п.get("sit") and not картинки.get("sit:" + п["id"]):
         # няма нарисувано сядане: героят се снишава на стола (краката се скриват)
         if к:
@@ -296,7 +386,7 @@ def нарисувай_карта(екран, карта, плочки, карт
         екран.blit(к, (x - кам_x, y - кам_y))
         if жадно:                                # жадно: малка капка
             pygame.draw.circle(екран, (90, 160, 230), (x + 54 - кам_x, y + 10 - кам_y), 4)
-    плътни = {к for к, и in стени.items() if и != "door"}      # вратите правят дупка в контура
+    плътни = {к for к, и in стени.items() if и not in ("door", "vrata_kirpich")}      # вратите правят дупка в контура
     # лице има само стената, под която има под (вътрешността на стаята)
     лице = {к for к in стени if к[1] + 1 < вис and (к[0], к[1] + 1) not in стени
             and карта["floor"][к[1] + 1][к[0]]}
@@ -308,7 +398,7 @@ def нарисувай_карта(екран, карта, плочки, карт
         екран.blit(сянка, (x * ПЛОЧКА - кам_x, (y + 1) * ПЛОЧКА - кам_y))
     за_рисуване = []
     for о in карта["objects"]:
-        if о["name"] not in плочки:
+        if о["name"] not in плочки or (о.get("_скрий")):
             continue
         к = (о["x"], о["y"])
         if к in стени and к not in лице:
@@ -328,7 +418,7 @@ def нарисувай_карта(екран, карта, плочки, карт
             continue
         к = (е["x"], е["y"])
         if к in стени and к not in лице:
-            if е["name"] == "door":
+            if е["name"] in ("door", "vrata_kirpich"):
                 картинка = картинки.get("door_top") or _стена_отгоре(картинки)
                 x, y = к
                 if ((x, y - 1) in стени or (x, y + 1) in стени) and not ((x - 1, y) in стени or (x + 1, y) in стени):
@@ -336,13 +426,15 @@ def нарисувай_карта(екран, карта, плочки, карт
                     if "door_top_side" not in картинки:
                         картинки["door_top_side"] = pygame.transform.rotate(картинка, 90)
                     картинка = картинки["door_top_side"]
+            elif е["name"] in ("stena_kirpich", "prozorec_kirpich") and "stena_kirpich_top" in картинки:
+                картинка = картинки["stena_kirpich_top"]                 # кирпичената стена отгоре (Новият край)
             else:
                 картинка = _стена_отгоре(картинки)
             екран.blit(картинка, (е["x"] * ПЛОЧКА - кам_x, е["y"] * ПЛОЧКА - ПЛОЧКА // 2 - кам_y))
-            if е["name"] != "door":
+            if е["name"] not in ("door", "vrata_kirpich"):
                 _ръбове(екран, е["x"], е["y"], плътни, (), кам_x, кам_y)
         else:
-            tiles.нарисувай_плочка(екран, картинки[е["name"]], плочки[е["name"]], е["x"], е["y"], кам_x, кам_y)
+            tiles.нарисувай_плочка(екран, е.get("_img") or картинки[е["name"]], плочки[е["name"]], е["x"], е["y"], кам_x, кам_y)
 
 
 def нарисувай_хоро(екран, персони, кам_x, кам_y, картинки=None):

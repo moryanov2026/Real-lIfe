@@ -22,6 +22,7 @@ import gotvene5
 import gotvene6
 import gotvene8
 import gotvene7
+import gotvene10
 import gotvene9
 import tiles
 
@@ -122,7 +123,7 @@ def оценка(качество):
 
 
 class Стъпка(gotvene2.НовиИгри, gotvene3.ОщеИгри, gotvene4.ЗанаятиИгри, gotvene5.УчилищеИгри, gotvene6.ГораИгри, gotvene7.ГрънчарИгри,
-             gotvene8.ЛовИгри, gotvene9.КирпичИгри):
+             gotvene8.ЛовИгри, gotvene9.КирпичИгри, gotvene10.СтъклоИгри):
     """Една стъпка от рецептата = една мини игра. Играта я вика: клавиш(събитие), обнови(), нарисувай(екран).
     Когато край е True: резултат = {"item", "quality"} или None (отказ)."""
 

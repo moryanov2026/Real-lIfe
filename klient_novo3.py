@@ -68,6 +68,8 @@ class Ново3КлиентМиксин:
             return False
         if hasattr(self, "tab_гора") and self.tab_гора():
             return True
+        if hasattr(self, "tab_стъкло") and self.tab_стъкло():
+            return True
         if self.кметство.get("election") and self._до_точка(аз, "кметство", 100):
             к = self.кметство.get("candidates", [])
             if к:
@@ -111,7 +113,7 @@ class Ново3КлиентМиксин:
                 return "E = кандидатирай се за кмет"
             if self.мое_id == к.get("mayor"):
                 брой = len(getattr(self, "папка_кл", {}).get("docs", []))
-                return ("E = папката на кмета (%s)" % ("%d документа чакат подпис" % брой if брой else "няма нови документи"),
+                return ("E = папката на кмета (%s)   T = турнирите" % ("%d документа чакат подпис" % брой if брой else "няма нови документи"),
                         "papka", None)
             пр = к.get("project")
             if пр:

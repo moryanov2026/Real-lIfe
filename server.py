@@ -126,6 +126,11 @@ class Сървър:
             сокет.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)   # без забавяне на малките съобщения
             номер = self._следващ_номер
             self._следващ_номер += 1
+            try:                                 # клиентът от същия компютър (учителя) настройва умните NPC-та
+                if сокет.getpeername()[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+                    self.свят.местни_клиенти.add(номер)
+            except (OSError, AttributeError):
+                pass
             self.опашка.put(("ново", номер, сокет))
             threading.Thread(target=self._чети, args=(номер, сокет), daemon=True).start()
 
@@ -237,6 +242,10 @@ class Сървър:
             успех, текст = self.свят.мини_клиент(номер, с.get("op"), с.get("quality", 0.6), с.get("extra"))
             if текст:
                 self._прати(номер, {"t": "use_result", "ok": успех, "text": текст})
+            for име in (self.свят.промени_карти() if hasattr(self.свят, "промени_карти") else []):
+                карта = self.свят.карти_за_клиента().get(име)       # някой построи нещо в Новия край
+                if карта:
+                    self._до_всички_важно({"t": "submap", "name": име, "map": карта})
         elif т == "talent":                     # L: избор на талант
             успех, текст = self.свят.избери_талант(номер, с.get("skill"), с.get("choice", 0))
             if текст:

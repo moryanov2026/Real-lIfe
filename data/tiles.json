@@ -23,13 +23,13 @@
     "h": 1,
     "solid": true
   },
-  "masa_obyad": {
+  "bar": {
     "layer": "object",
     "w": 1,
     "h": 1,
     "solid": true
   },
-  "bar": {
+  "masa_obyad": {
     "layer": "object",
     "w": 1,
     "h": 1,
@@ -1031,6 +1031,236 @@
     "solid": true
   },
   "kup_kirpichi": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "stena_kirpich": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "vrata_kirpich": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "prozorec_kirpich": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "stena_kirpich_top": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "pokriv_keremidi": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "kolche": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "tabela_parcel": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "kokoshki": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "yasla": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "pod_prust": {
+    "layer": "floor",
+    "w": 1,
+    "h": 1,
+    "solid": false
+  },
+  "zid_h": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false,
+    "dy": 8
+  },
+  "zid_v": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": false,
+    "dx": -7
+  },
+  "table_shah": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_belot": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_tabla": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_ludo": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_domino": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "boling_pista": {
+    "layer": "object",
+    "w": 6,
+    "h": 1,
+    "solid": true
+  },
+  "table_bilyard": {
+    "layer": "object",
+    "w": 3,
+    "h": 2,
+    "solid": true
+  },
+  "tablo_igri": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_snukar": {
+    "layer": "object",
+    "w": 4,
+    "h": 2,
+    "solid": true
+  },
+  "dartboard": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_borba": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_dama": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_santase": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "kupi_rafta": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "table_korabi": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "paraklis": {
+    "layer": "object",
+    "w": 2,
+    "h": 2,
+    "solid": true
+  },
+  "svetilnik": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "grob_mesto": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "tabela_grob": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "chitalishte_out": {
+    "layer": "object",
+    "w": 3,
+    "h": 3,
+    "solid": true
+  },
+  "steklarnitsa_out": {
+    "layer": "object",
+    "w": 3,
+    "h": 3,
+    "solid": true
+  },
+  "pech_staklo": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "masa_duhane": {
+    "layer": "object",
+    "w": 2,
+    "h": 1,
+    "solid": true
+  },
+  "otgrevna_pech": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "rafti_staklo": {
+    "layer": "object",
+    "w": 1,
+    "h": 1,
+    "solid": true
+  },
+  "kup_pyasak": {
     "layer": "object",
     "w": 1,
     "h": 1,

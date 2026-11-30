@@ -24,7 +24,7 @@ class ВътреМиксин:
                 self.вътре_данни = json.load(f)
         except (OSError, ValueError):
             return
-        for име in ("gora", "mina"):                     # картите на открито извън селото (и мината)
+        for име in ("gora", "mina", "novo", "grobishte"):             # картите на открито извън селото (мината, Новият край)
             път = os.path.join(tiles.ПАПКА, "data", "maps", име + ".json")
             if os.path.exists(път):
                 карта = tiles.зареди_карта(път)

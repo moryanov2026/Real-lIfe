@@ -80,3 +80,7 @@ blurry, 3d render, photo, realistic photo, cropped, cut off feet, text, watermar
 ### Кирпичарството (30.11.2026)
 - **kirpichar** - Bulgarian adobe brick maker bay Penyo, 52 years old, sunburnt face, thick black moustache, dark red kerchief tied on his head, white linen shirt with rolled sleeves, brown wool trousers rolled up to the knees, bare muddy shins, leather opanci shoes, sack apron stained with mud, red woven sash, empty hands
   (направен на 3 стъпки в Mage: първо с калъп в ръцете, после "гледа право напред", после "с празни ръце" - картинката от предната стъпка е образец)
+
+### Гробището и стъкларницата (30.11.2026)
+- **grobar** - old Bulgarian village gravedigger bay Toma, 62 years old, grey stubble beard, grey hair, dark flat cap, long plain grey-brown wool coat, simple off-white shirt, dark brown trousers, black leather boots, calm kind face, empty hands, no tools
+- **steklar** - Bulgarian glassblower master Stoyan, 45 years old, short dark beard, dark hair, white linen shirt with rolled sleeves, teal wool vest, red woven sash belt, brown leather apron, dark trousers, leather opanci shoes, empty hands

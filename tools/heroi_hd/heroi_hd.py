@@ -62,6 +62,8 @@ from pix import към_палитра, почисти
     "mimi":           dict(ред=0, гледа="л", пола=True,  ръце=True,  висок=122),
     "shivachka":      dict(ред=0, гледа="л", пола=True,  ръце=False, висок=151),
     "kirpichar":      dict(ред=0, гледа="д", пола=False, ръце=True,  висок=160),
+    "steklar":        dict(ред=0, гледа="л", пола=False, ръце=True,  висок=162),
+    "grobar":         dict(ред=0, гледа="л", пола=True, ръце=True,  висок=160),
 }
 
 

@@ -34,6 +34,15 @@ import klient_den_nosht
 import klient_kmet
 import klient_solnici
 import klient_kirpich
+import klient_parceli
+import klient_igri
+import klient_igri2
+import klient_selo
+import klient_grobishte
+import klient_selo3
+import klient_steklar
+import klient_umni
+import klient_karta
 import poruchki
 import zoom
 import render
@@ -43,7 +52,7 @@ import tiles
 # ---------- НАСТРОЙКИ ----------
 ШИРИНА, ВИСОЧИНА = 1024, 576     # начален прозорец и размер на менютата (16 x 9 плочки по 64)
 МИН_ШИРИНА, МИН_ВИСОЧИНА = 800, 450
-ВИСОЧИНА_ЗА_УГОЛЕМЕНИЕ = 1080    # на всеки 1080 px височина играта се уголемява x1 (1080p -> x1, 4K -> x2)
+ВИСОЧИНА_ЗА_УГОЛЕМЕНИЕ = 540     # на всеки 540 px височина играта се уголемява x1 (1080p -> x2, 4K -> x4): надписите се четат (30.11.2026)
 ВИСОЧИНА_ЗА_ЗУУМ = 860          # от толкова px височина нагоре светът е в двоен размер (zoom.py)
 # Прозорецът може да се разтяга с мишката; F11 или Alt+Enter = цял екран.
 # Уголемяваме само с цели числа (x1, x2, x3), за да няма размазани пиксели.
@@ -97,7 +106,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
            klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин, klient_inventar.ИнвентарКлиентМиксин,
            klient_lov.ЛовКлиентМиксин, klient_den_nosht.ДенНощКлиентМиксин,
            klient_kmet.КметКлиентМиксин, klient_solnici.СолнициКлиентМиксин,
-           klient_kirpich.КирпичКлиентМиксин):
+           klient_kirpich.КирпичКлиентМиксин, klient_parceli.ПарцелиКлиентМиксин,
+           klient_igri.ИгриКлиентМиксин, klient_igri2.Игри2КлиентМиксин, klient_selo.СелоКлиентМиксин, klient_grobishte.ГробищеКлиентМиксин, klient_selo3.Село3КлиентМиксин, klient_steklar.СтъкларКлиентМиксин, klient_umni.УмниКлиентМиксин,
+           klient_karta.КартаМиксин):
     def __init__(self, шрифт, шрифт_малък, шрифт_голям):
         self.шрифт, self.малък, self.голям = шрифт, шрифт_малък, шрифт_голям
         self.екран_вид = "меню"              # меню / избор / игра
@@ -122,6 +133,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self.свирене = None                  # миниигра "Свирене", когато музикантът свири
         self.готвене = None                  # мини игра при готвенето (gotvene.py)
         self.строене = None                  # режим за строене (B): {"индекс", "вариант", "отместване"}
+        self.парцел_строене = None           # строенето в Новия край (B на своя парцел, klient_parceli.py)
         self.каталог = []                    # [(име, цена, [варианти])] от data/furniture.json
         self.кам = (0, 0)
         self.з = 1                            # двоен размер на света (zoom.py)
@@ -238,6 +250,10 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                 self.съобщение = ""
             elif т == "error":
                 self.съобщение = с.get("text", "Грешка")
+            elif т == "submap":                  # някой построи нещо в Новия край (parceli.py)
+                self.карти[с["name"]] = с["map"]
+                if self.моя_карта == с["name"]:
+                    self.карта = с["map"]
             elif т == "map":                     # някой построи нещо: новата кръчма
                 self.карти["krachma"] = с["map"]
                 if self.моя_карта == "krachma":
@@ -279,6 +295,20 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self.папка_кл = с.get("mayorbox", self.папка_кл)
         self.солници_кл = с.get("salt", {})
         self.кир_кл = с.get("adobe", {})
+        self.пар_кл = с.get("plots", {})
+        self.игри_кл = с.get("games", {})   # масите за шах, белот, табла (klient_igri.py)
+        self.игри_ранг = с.get("games_rank", {})
+        self.турнири_кл = с.get("tournaments", {})
+        self.шампиони_кл = с.get("champions", {})   # шампионите на селото (★)
+        self.игри2_кл = с.get("games2", {})         # викторината, записите, поканите (klient_igri2.py)
+        self.стък_кл = с.get("glass", {})       # стъкларницата (klient_steklar.py)
+        self.умни_кл = с.get("smart", {})       # умните NPC-та: мислите, прозорецът F8 (klient_umni.py)
+        if с.get("village3"):
+            self.село3_кл = с["village3"]           # читалището, конете, туризмът (klient_selo3.py)
+        if с.get("cemetery") is not None:
+            self.гробище_кл = с.get("cemetery")    # гробището (klient_grobishte.py)
+        if с.get("village2"):
+            self.село2_кл = с["village2"]           # прозорецът "Селото" - Y (klient_selo.py)
         бележка = self.заведения.get("notes", {}).get(self.мое_id)
         if бележка and not (self.известие and self.известие[0] == бележка):
             self.известие = (бележка, time.perf_counter() + 2.5)
@@ -330,8 +360,8 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         if not self.връзка or self.екран_вид != "игра":
             return
         if self.свирене or self.готвене or self.управление or self.покажи_склад or self.отчет or self.покажи_пазар \
-                or self.инвентар_пр is not None or self.папка_пр is not None:
-            dx = dy = 0                       # докато свири / готви / гледа прозорец, не ходи
+                or self.инвентар_пр is not None or self.папка_пр is not None or self.игри_спира_ходене() or self.умни_спира():
+            dx = dy = 0                       # докато свири / готви / гледа прозорец / играе на маса, не ходи
         if (dx, dy) != self.последен_вход or сега - self.време_вход > ИНТЕРВАЛ_ВХОД:
             self.връзка.прати({"t": "input", "dx": dx, "dy": dy})
             self.последен_вход, self.време_вход = (dx, dy), сега
@@ -488,15 +518,19 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                     к = render.картинка_растение(име)
                     if к:
                         под.append((к, x * tiles.ПЛОЧКА, y * tiles.ПЛОЧКА, жадно))
-        под = self._под_ново(кам_x, кам_y, ш, в) + под + self.под_билки()   # снегът, билките в гората
+        под = self._под_ново(кам_x, кам_y, ш, в) + под + self.под_билки() + self.под_гробове() + self.под_пясък() + self.под_пътека()   # снегът, билките в гората
+        self.подготви_зидове()                          # тънките стени в Новия край (klient_parceli.py)
         render.нарисувай_карта(свят, self.карта, self.плочки, self.картинки, кам_x, кам_y, рисувани, под)
         for (x, y) in (self.мръсни if self.моя_карта == "krachma" else []):   # мръсните чинии по масите
             свят.blit(render.картинка_предмет("chiniya_mrasna", 32), (int(x) - 16 - кам_x, int(y) - 16 - кам_y))
         self.нарисувай_солници(свят, кам_x, кам_y)      # солниците по масите (klient_solnici.py)
         self.нарисувай_кирпичи(свят, кам_x, кам_y)      # кирпичите на сушилнята (klient_kirpich.py)
+        self.нарисувай_гробове(свят, кам_x, кам_y)      # гробовете на гробището (klient_grobishte.py)
+        self.нарисувай_покриви(свят, кам_x, кам_y)      # покривите в Новия край (klient_parceli.py)
         self.нарисувай_ден_нощ(екран, кам_x, кам_y)   # сутрин, ден, вечер, нощ (klient_den_nosht.py); имената - над него
         render.нарисувай_хоро(свят, рисувани, кам_x, кам_y, self.картинки)
-        render.нарисувай_имена(свят, zoom.ОстърШрифт(self.малък, self.з), рисувани, кам_x, кам_y, self.мое_id)
+        render.нарисувай_имена(свят, zoom.ОстърШрифт(self.малък, self.з), self.игри_звезди(рисувани), кам_x, кам_y,
+                               self.мое_id)                     # ★ = шампион на селото (klient_igri2.py)
         if self.моя_карта == "krachma" and self.витрина and self.карта:          # какво има на витрината
             for о in self.карта["objects"]:
                 if о["name"].startswith("vitrina"):
@@ -522,6 +556,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             pygame.draw.circle(свят, цвят, (x - 5, y), 5)
             pygame.draw.circle(свят, цвят, (x + 5, y), 5)
             pygame.draw.polygon(свят, цвят, [(x - 10, y + 2), (x + 10, y + 2), (x, y + 12)])
+        self.нарисувай_мисли(свят, рисувани, кам_x, кам_y)   # какво мисли NPC-то (klient_umni.py)
         ш, в = ш_р, в_р                           # оттук нататък: менюта и надписи върху екрана
         # табло
         pygame.draw.rect(екран, ЦВЯТ_ФОН, (0, 0, ш, 34))
@@ -544,10 +579,10 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             н = self.шрифт.render("Адрес за учениците: %s" % self.адрес_за_класа, True, (255, 220, 60))
             екран.blit(н, (10, в - 30))
         if аз and self.моя_роля() != "музикант":
-            н = self.малък.render("F = седни / стани     I = торба     J = писма     H = книгата     L = умения     P = пазар" + ("     K = склад" if not poruchki.гост(self.моя_роля(), self.меню) else "")
+            н = self.малък.render("F = седни / стани     I = торба     J = писма     H = книгата     L = умения     P = пазар     Y = селото     Z = карта" + ("     K = склад" if not poruchki.гост(self.моя_роля(), self.меню) else "")
                                   + ("     M = управление" if self.моя_роля() == "собственик" else ""),
                                   True, (230, 220, 200))
-            екран.blit(н, (ш - н.get_width() - 12, в - 26))
+            render.ред_с_фон(екран, н, ш - н.get_width() - 12, в - 26)
         мои = [к for к, р in self.заведения.get("owners", {}).items() if р == self.моя_роля()]
         if аз and мои:                              # съдържателят: отворено ли е заведението му (O)
             отв = self.заведения.get("open", {}).get(мои[0])
@@ -574,10 +609,15 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             текст = ("E = кажи на %s да спре" if м.get("song") else "E = кажи на %s да свири") % м["name"]
         else:
             текст = self._подсказка_e(рисувани, аз)
+        if self.игри_спира_ходене():
+            текст = ""                                  # прозорецът на играта е отворен: подсказката е в него
         if текст and not self.строене:
             н = self.шрифт.render(текст, True, (255, 230, 150))
-            екран.blit(н, (ш - н.get_width() - 12, в - 56))
+            if н.get_width() > ш - 24:                      # дълга подсказка: по-малки букви, за да се събере
+                н = self.малък.render(текст, True, (255, 230, 150))
+            render.ред_с_фон(екран, н, ш - н.get_width() - 12, в - 56)
         g = self.подсказка_g(рисувани, аз) if not self.строене else ""
+        g = self.подсказка_мач() or g                  # покана за мач от друг играч (klient_igri2.py)
         if g:                                          # G / V: сърцата (klient_novo6.py)
             н = self.малък.render(g, True, (255, 200, 210))
             y_g = в - 56 - (28 if текст else 0)
@@ -587,6 +627,8 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             екран.blit(н, (ш - н.get_width() - 12, y_g))
         if self.строене:
             self._нарисувай_строене(екран, кам_x, кам_y, ш, в)
+        if self.парцел_строене is not None:
+            self._нарисувай_парцел_строене(екран, кам_x, кам_y, ш, в)
         if self.ферма.get("season"):
             дата = self.църква.get("date", "")
             т = self.малък.render("%s%s · %s" % ((дата[0].upper() + дата[1:] + " · ") if дата else "", self.ферма["season"],
@@ -636,6 +678,11 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             екран.blit(тъмно, (0, 0))
             т = self.голям.render("Нощ... всички спят", True, (200, 210, 255))
             екран.blit(т, т.get_rect(center=(ш // 2, в // 2 - 120)))
+        if self.екран_вид == "игра":
+            self.нарисувай_игри(екран, ш, в)            # масите за игри, ранглистите, турнирите (klient_igri.py) - над надписите
+            self.нарисувай_село(екран, ш, в)            # прозорецът "Селото" (Y) - klient_selo.py
+            self.нарисувай_карта_голяма(екран, ш, в)   # картата на света (Z) - klient_karta.py
+            self.нарисувай_умни(екран, ш, в)            # умните NPC-та (F8) - klient_umni.py
         if self.покажи_склад:
             self._нарисувай_склад(екран)
         if self.инвентар_пр is not None:
@@ -658,13 +705,26 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             н = self.голям.render(self.известие[0], True, (255, 230, 120))
             if н.get_width() > ш - 40:                 # дълго съобщение: по-малки букви
                 н = self.шрифт.render(self.известие[0], True, (255, 230, 120))
+            y_и = в - 48 if self.игри_спира_ходене() else 90    # над прозореца на играта не, а под него
+            if self.игри_спира_ходене() and н.get_height() > 30:
+                н = self.шрифт.render(self.известие[0], True, (255, 230, 120))
+            if н.get_width() > ш - 24:                          # пак е дълго: още по-малки букви
+                н = self.малък.render(self.известие[0], True, (255, 230, 120))
             фон = pygame.Surface((н.get_width() + 24, н.get_height() + 12), pygame.SRCALPHA)
-            фон.fill((0, 0, 0, 170))
-            екран.blit(фон, фон.get_rect(center=(ш // 2, 90)))
-            екран.blit(н, н.get_rect(center=(ш // 2, 90)))
+            фон.fill((0, 0, 0, 200))
+            екран.blit(фон, фон.get_rect(center=(ш // 2, y_и)))
+            екран.blit(н, н.get_rect(center=(ш // 2, y_и)))
 
     # ---------- мишка и клавиши ----------
     def клик(self, позиция):
+        if self.екран_вид == "игра" and self.умни_клик(позиция):
+            return                                       # прозорецът F8 (klient_umni.py)
+        if self.екран_вид == "игра" and self.село_клик(позиция):
+            return                                       # прозорецът "Селото" (klient_selo.py)
+        if self.екран_вид == "игра" and self.игри_клик(позиция):
+            return                                       # масите за игри в кръчмата (klient_igri.py)
+        if self.екран_вид == "игра" and self.парцел_клик(позиция):
+            return                                       # строенето в Новия край (klient_parceli.py)
         for rect, действие in self.бутони:
             if rect.collidepoint(позиция):
                 if isinstance(действие, tuple) and действие[0] == "поле":
@@ -687,6 +747,10 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             self.връзка.прати({"t": "build", "op": "place", "name": self._избрана_мебел(), "x": x, "y": y})
 
     def текст(self, знаци):
+        if self.екран_вид == "игра" and self.умни_текст(знаци):
+            return                                       # адрес / модел в прозореца F8 (klient_umni.py)
+        if self.екран_вид == "игра" and self.село_текст(знаци):
+            return                                       # обява за вестника (klient_selo.py)
         if self.екран_вид != "меню":
             return
         if self.активно_поле == "име" and len(self.име) < 20:
@@ -700,6 +764,16 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         sc = getattr(събитие, "scancode", 0)
         if 4 <= sc <= 29 and not (pygame.K_a <= к <= pygame.K_z) and self.екран_вид != "меню":
             к = pygame.K_a + sc - 4                  # кирилица (БДС/фонетична): буквата по мястото на клавиша
+        if self.екран_вид == "игра" and not self.отчет and self.умни_клавиш(к):
+            return True                                  # умните NPC-та - F8 (klient_umni.py)
+        if self.екран_вид == "игра" and not self.отчет and self.карта_клавиш(к):
+            return
+        if self.екран_вид == "игра" and not self.отчет and self.село_клавиш(к):
+            return
+        if self.екран_вид == "игра" and not self.отчет and self.игри_клавиш(к):
+            return True                                  # масите за игри: Esc
+        if self.екран_вид == "игра" and not self.отчет and self.парцел_клавиш(к):
+            return True                                  # строенето в Новия край: Q/E, R, B, Esc
         if self.екран_вид == "игра" and not self.отчет and not self.строене and self._превключи_прозорец(к):
             return True
         if self.екран_вид == "меню":
@@ -773,6 +847,10 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             self.връзка.прати({"t": "mini", "op": "zavedenie", "quality": 1})   # съдържателят отваря / затваря
         elif self.екран_вид == "игра" and к in (pygame.K_g, pygame.K_v) and not self.строене:
             self.клавиш_сърца(к)                      # G = поговори, V = подари (klient_novo6.py)
+        elif self.екран_вид == "игра" and к == pygame.K_r and not self.строене:
+            self.клавиш_кон()                         # R = качи се на коня / слез (klient_selo3.py)
+        elif self.екран_вид == "игра" and к in (pygame.K_n, pygame.K_u) and not self.строене:
+            self.клавиш_мач(к)                        # N = предизвикай на мач, U = урок (klient_igri2.py)
         elif self.екран_вид == "игра" and к == pygame.K_f:
             if self.връзка:
                 self.връзка.прати({"t": "sit"})
@@ -804,6 +882,14 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                                                   настройки=предмет.get("настр"))
                 elif действие == "papka":                # кметът: документите за подпис (klient_kmet.py)
                     self.отвори_папка()
+                elif действие == "igra_gledai":          # гледай играта на масата (klient_igri.py)
+                    self.игри_гледай(предмет)
+                elif действие == "selo_panel":           # прозорецът "Селото" на даден раздел (klient_selo.py)
+                    import klient_selo as _кс
+                    self.село_панел = {"раздел": next((и for и, (р, _) in enumerate(_кс.РАЗДЕЛИ) if р == предмет), 0),
+                                       "брой": -1, "отм": 0, "род": None, "изпит": None, "дело": 0}
+                elif действие == "igra_klasirane":       # таблото с ранглистите / купите (klient_igri.py)
+                    self.игри_класиране(предмет)
                 elif действие == "send":                 # без мини игра: гласуване, пазарният ден
                     self.връзка.прати(предмет)
                 elif действие == "milk":                 # кравата: мини игра "Доене"
@@ -822,6 +908,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
     # ---------- режим за строене (B) ----------
     def започни_строене(self):
         import world
+        if self.моя_карта == "novo":                     # Новият край: строене на своя парцел (klient_parceli.py)
+            self.парцел_b()
+            return
         if self.моя_роля() not in world.СТРОИТЕЛИ:
             self.известие = ("Само собственикът и кръчмарят могат да строят", time.perf_counter() + 3)
             return
@@ -879,13 +968,25 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         return True
 
     def колело(self, посока):
+        if self.екран_вид == "игра" and self.парцел_колело(посока):
+            return
         if self.екран_вид == "избор":
             self.избор_отместване = max(0, getattr(self, "избор_отместване", 0) - посока * 3)
             return
         if self.строене:
             self.строене["отместване"] = max(0, min(len(self.каталог) - 1, self.строене["отместване"] - посока))
 
+    def пусни_клик(self, позиция):
+        if self.екран_вид == "игра" and self.игри_пусни(позиция):
+            return                                       # билярд / боулинг: пуснат бутон = удар (klient_igri.py)
+        if self.екран_вид == "игра":
+            self.парцел_пусни(позиция)                     # стената: пуснат бутон = до този ъгъл (klient_parceli.py)
+
     def десен_клик(self, позиция):
+        if self.екран_вид == "игра" and self.игри_десен(позиция):
+            return                                       # масите за игри (klient_igri.py)
+        if self.екран_вид == "игра" and self.парцел_десен(позиция):
+            return
         if self.екран_вид == "игра" and self.строене and self.връзка:
             x, y = self._клетка(позиция)
             self.връзка.прати({"t": "build", "op": "remove", "x": x, "y": y})
@@ -1001,6 +1102,15 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         вътре = self._вътре_e(аз)                # в къща: почивка, гостуване (klient_novo5.py)
         if вътре is not None:
             return вътре
+        гроб = self._гробище_e(аз)               # гробището, камбаната на умряло, опелото (klient_grobishte.py)
+        if гроб is not None:
+            return гроб
+        ст = self._стъкло_e(аз)                  # стъкларницата, пясъкът, пепелта (klient_steklar.py)
+        if ст is not None:
+            return ст
+        с3 = self._село3_e(аз)                   # читалището, екопътеката, подковите (klient_selo3.py)
+        if с3 is not None:
+            return с3
         обяд = self._обяд_e(аз)                  # масата за обяд в работилницата (klient_novo5.py)
         if обяд is not None:
             return обяд
@@ -1010,6 +1120,12 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         сол = self._солница_e(аз)                # солниците по масите (klient_solnici.py)
         if сол is not None:
             return сол
+        игр = self._игри_e(аз)                   # масите за шах, белот, табла в кръчмата (klient_igri.py)
+        if игр is not None:
+            return игр
+        пар = self._парцел_e(аз)                 # Новият край: парцелите, леглото у дома (klient_parceli.py)
+        if пар is not None:
+            return пар
         кир = self._кирпич_e(аз)                 # кирпичарят: дворът и кирпичарницата (klient_kirpich.py)
         if кир is not None:
             return кир
@@ -1428,8 +1544,14 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         д = self.склад_данни
         продукти = list(д.get("продукти", {}).items())
         ш, в = екран.get_size()
+        колони = 2                                    # много продукти / малък екран: 3 колони и по-гъсти редове
         редове = (len(продукти) + 1) // 2
-        кутия = pygame.Rect(0, 0, 640, 150 + редове * 30)
+        if 150 + редове * 30 > в - 20:
+            колони = 3 if ш >= 940 else 2
+            редове = (len(продукти) + колони - 1) // колони
+        ред_в = max(20, min(30, (в - 170) // max(1, редове)))
+        ш_кол = 300 if колони == 3 else 310
+        кутия = pygame.Rect(0, 0, 40 + колони * ш_кол, 150 + редове * ред_в)
         кутия.center = (ш // 2, в // 2)
         фон = pygame.Surface(кутия.size, pygame.SRCALPHA)
         фон.fill((24, 16, 10, 235))
@@ -1438,14 +1560,14 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         екран.blit(self.голям.render("Склад", True, (255, 230, 150)), (кутия.x + 20, кутия.y + 10))
         праг = д.get("праг", 3)
         for и, (к, п) in enumerate(продукти):
-            x = кутия.x + 20 + (и % 2) * 310
-            y = кутия.y + 60 + (и // 2) * 30
+            x = кутия.x + 20 + (и % колони) * ш_кол
+            y = кутия.y + 60 + (и // колони) * ред_в
             екран.blit(render.картинка_предмет(п.get("икона", к), 16), (x, y + 4))
             брой = self.склад.get(к, 0)
             цвят = (255, 110, 90) if брой < 1 else (255, 210, 90) if брой < праг else (230, 230, 220)
             екран.blit(self.малък.render(п["име"], True, цвят), (x + 24, y + 3))
             т = self.малък.render(str(брой), True, цвят)
-            екран.blit(т, (x + 280 - т.get_width(), y + 3))
+            екран.blit(т, (x + ш_кол - 30 - т.get_width(), y + 3))
         y = кутия.bottom - 54
         self._нарисувай_инструменти(екран, кутия.x + 20, y - 30)
         мръсни = len(self.мръсни)
@@ -1633,9 +1755,9 @@ class Прозорец:
             self.мащаб = max(1, H // ВИСОЧИНА_ЗА_УГОЛЕМЕНИЕ)
             размер = (W // self.мащаб, H // self.мащаб)
         else:
-            # менютата са с фиксиран размер, в средата
+            # менютата са с фиксиран размер, в средата; на голям екран се уголемяват докрай (плавно - има само текст)
             self.мащаб = max(1, min(W // ШИРИНА, H // ВИСОЧИНА))
-            if W < ШИРИНА or H < ВИСОЧИНА:      # малък прозорец: менюто се смалява, за да се побере
+            if W < ШИРИНА or H < ВИСОЧИНА or min(W / ШИРИНА, H / ВИСОЧИНА) - self.мащаб > 0.25:
                 self.мащаб = min(W / ШИРИНА, H / ВИСОЧИНА)
             размер = (ШИРИНА, ВИСОЧИНА)
         if self.екран is None or self.екран.get_size() != размер:
@@ -1646,8 +1768,11 @@ class Прозорец:
 
     def покажи(self):
         self.повърхност.fill((0, 0, 0))
-        голям = pygame.transform.scale(self.екран, (int(self.екран.get_width() * self.мащаб),
-                                                     int(self.екран.get_height() * self.мащаб)))   # scale, не smoothscale
+        размер = (int(self.екран.get_width() * self.мащаб), int(self.екран.get_height() * self.мащаб))
+        if self.мащаб != int(self.мащаб) and self.мащаб > 1:
+            голям = pygame.transform.smoothscale(self.екран, размер)    # дробно уголемяване (менютата): плавно
+        else:
+            голям = pygame.transform.scale(self.екран, размер)          # цяло число: scale, не smoothscale
         self.повърхност.blit(голям, self.отместване)
         pygame.display.flip()
 
@@ -1701,6 +1826,10 @@ def главна():
     покажи_fps = "--fps" in sys.argv
     pygame.init()
     pygame.display.set_caption("Real Life")
+    try:                                         # иконката на прозореца (същата като на инсталатора)
+        pygame.display.set_icon(pygame.image.load(os.path.join(tiles.ПАПКА, "assets", "ikona.png")))
+    except (pygame.error, FileNotFoundError):
+        pass
     прозорец = Прозорец()
     if "--full" in sys.argv:
         прозорец.смени_цял_екран()
@@ -1733,6 +1862,8 @@ def главна():
                 игра.миниигра().клавиш(с)
             elif с.type == pygame.MOUSEBUTTONDOWN and с.button == 1:
                 игра.клик(прозорец.мишка(с.pos))
+            elif с.type == pygame.MOUSEBUTTONUP and с.button == 1:
+                игра.пусни_клик(прозорец.мишка(с.pos))
             elif с.type == pygame.MOUSEBUTTONDOWN and с.button == 3:
                 игра.десен_клик(прозорец.мишка(с.pos))
             elif с.type == pygame.MOUSEWHEEL:

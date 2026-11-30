@@ -206,6 +206,8 @@ class Ново6КлиентМиксин:
         части = ["%s %s%s" % (ч.get("name", ""), self.сърца_текст(ч["id"]), рожден)]
         части.append("G = поговори" + (" ✓" if днес[0] else ""))
         части.append("V = подари" + (" ✓" if днес[1] else (" (%s)" % self._име_нещо(аз["hold"]) if аз and аз.get("hold") else "")))
+        if getattr(self, "моя_карта", None) == "krachma":
+            части.append("N = мач, U = урок")             # предизвикателство / урок при майстор (klient_igri2.py)
         return "   ".join(части)
 
     def редове_приятели(self):

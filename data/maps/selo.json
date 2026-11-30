@@ -290,6 +290,8 @@
     {"name": "kirpich_sushilnya", "x": 35, "y": 29},
     {"name": "kirpich_sushilnya", "x": 36, "y": 29},
     {"name": "kirpich_sushilnya", "x": 37, "y": 29},
-    {"name": "kirpicharnitsa", "x": 39, "y": 27}
+    {"name": "kirpicharnitsa", "x": 39, "y": 27},
+    {"name": "chitalishte_out", "x": 42, "y": 6},
+    {"name": "steklarnitsa_out", "x": 42, "y": 20}
   ]
 }
