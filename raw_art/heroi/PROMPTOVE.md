@@ -76,3 +76,7 @@ blurry, 3d render, photo, realistic photo, cropped, cut off feet, text, watermar
 - **goshko** - Bulgarian schoolboy Goshko, 10 years old, school uniform with cap, cloth school bag
 - **vancho** - mischievous Bulgarian schoolboy Vancho, 9 years old, school uniform, messy hair, cloth school bag
 - **mimi** - curious Bulgarian schoolgirl Mimi, 8 years old, school uniform, two braids, cloth school bag
+
+### Кирпичарството (30.11.2026)
+- **kirpichar** - Bulgarian adobe brick maker bay Penyo, 52 years old, sunburnt face, thick black moustache, dark red kerchief tied on his head, white linen shirt with rolled sleeves, brown wool trousers rolled up to the knees, bare muddy shins, leather opanci shoes, sack apron stained with mud, red woven sash, empty hands
+  (направен на 3 стъпки в Mage: първо с калъп в ръцете, после "гледа право напред", после "с празни ръце" - картинката от предната стъпка е образец)

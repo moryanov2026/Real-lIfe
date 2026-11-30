@@ -157,6 +157,19 @@ def кадър_на_персона(п, картинки, време):
 СЕДАЛКА_ГОРЕ = 22                 # колко над точката на сядане е кръстът на седналия с гръб
 
 _КРАКА = {}
+_СЕДИ = []
+
+
+def _нарисувано_седнал():
+    """Героите със седнал отстрани, нарисуван наново (data/sedi_otstrani.json, tools/heroi_hd/sedi_mage.py)."""
+    if not _СЕДИ:
+        try:
+            import json
+            with open(os.path.join(tiles.ПАПКА, "data", "sedi_otstrani.json"), encoding="utf-8") as f:
+                _СЕДИ.append(set(json.load(f)))
+        except (OSError, ValueError):
+            _СЕДИ.append(set())
+    return _СЕДИ[0]
 
 
 def _крака_напред(к, посока):
@@ -208,7 +221,8 @@ def нарисувай_персона(екран, п, картинки, кам_x
     if к and п.get("sit") in ("left", "right") and картинки.get("sit:" + п["id"]):
         # седи настрани: кръстът е на пейката, а краката висят пред нея (към масата)
         напред = СЕДНАЛ_НАПРЕД if п["sit"] == "right" else -СЕДНАЛ_НАПРЕД
-        к = _крака_напред(к, 1 if п["sit"] == "right" else -1)
+        if п["id"] not in _нарисувано_седнал():               # нарисуваните (Mage / ученик) си седят правилно
+            к = _крака_напред(к, 1 if п["sit"] == "right" else -1)
         екран.blit(к, (x + напред - к.get_width() // 2, y + СЕДНАЛ_НАДОЛУ - к.get_height()))
         return
     if к and п.get("sit") == "up" and картинки.get("sit:" + п["id"]):

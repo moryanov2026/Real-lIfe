@@ -33,6 +33,7 @@ import klient_lov
 import klient_den_nosht
 import klient_kmet
 import klient_solnici
+import klient_kirpich
 import poruchki
 import zoom
 import render
@@ -95,7 +96,8 @@ class Връзка:
 class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
            klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин, klient_inventar.ИнвентарКлиентМиксин,
            klient_lov.ЛовКлиентМиксин, klient_den_nosht.ДенНощКлиентМиксин,
-           klient_kmet.КметКлиентМиксин, klient_solnici.СолнициКлиентМиксин):
+           klient_kmet.КметКлиентМиксин, klient_solnici.СолнициКлиентМиксин,
+           klient_kirpich.КирпичКлиентМиксин):
     def __init__(self, шрифт, шрифт_малък, шрифт_голям):
         self.шрифт, self.малък, self.голям = шрифт, шрифт_малък, шрифт_голям
         self.екран_вид = "меню"              # меню / избор / игра
@@ -276,6 +278,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self.чакат_ядене = с.get("waiting_food", 0)
         self.папка_кл = с.get("mayorbox", self.папка_кл)
         self.солници_кл = с.get("salt", {})
+        self.кир_кл = с.get("adobe", {})
         бележка = self.заведения.get("notes", {}).get(self.мое_id)
         if бележка and not (self.известие and self.известие[0] == бележка):
             self.известие = (бележка, time.perf_counter() + 2.5)
@@ -490,6 +493,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         for (x, y) in (self.мръсни if self.моя_карта == "krachma" else []):   # мръсните чинии по масите
             свят.blit(render.картинка_предмет("chiniya_mrasna", 32), (int(x) - 16 - кам_x, int(y) - 16 - кам_y))
         self.нарисувай_солници(свят, кам_x, кам_y)      # солниците по масите (klient_solnici.py)
+        self.нарисувай_кирпичи(свят, кам_x, кам_y)      # кирпичите на сушилнята (klient_kirpich.py)
         self.нарисувай_ден_нощ(екран, кам_x, кам_y)   # сутрин, ден, вечер, нощ (klient_den_nosht.py); имената - над него
         render.нарисувай_хоро(свят, рисувани, кам_x, кам_y, self.картинки)
         render.нарисувай_имена(свят, zoom.ОстърШрифт(self.малък, self.з), рисувани, кам_x, кам_y, self.мое_id)
@@ -1006,6 +1010,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         сол = self._солница_e(аз)                # солниците по масите (klient_solnici.py)
         if сол is not None:
             return сол
+        кир = self._кирпич_e(аз)                 # кирпичарят: дворът и кирпичарницата (klient_kirpich.py)
+        if кир is not None:
+            return кир
         стаи = self._училище_стаи_e(аз)          # библиотека, столова, салон, тоалетни (klient_novo5.py)
         if стаи is not None:
             return стаи

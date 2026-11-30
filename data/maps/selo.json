@@ -251,9 +251,7 @@
     {"name": "trastika", "x": 8, "y": 27},
     {"name": "trastika", "x": 17, "y": 27},
     {"name": "trastika", "x": 23, "y": 27},
-    {"name": "trastika", "x": 27, "y": 27},
     {"name": "trastika", "x": 36, "y": 27},
-    {"name": "trastika", "x": 41, "y": 27},
     {"name": "trastika", "x": 52, "y": 27},
     {"name": "trastika", "x": 57, "y": 27},
     {"name": "vodenitsa", "x": 59, "y": 23},
@@ -264,10 +262,6 @@
     {"name": "bor", "x": 11, "y": 29},
     {"name": "bor", "x": 14, "y": 29},
     {"name": "bor", "x": 24, "y": 29},
-    {"name": "bor", "x": 27, "y": 29},
-    {"name": "bor", "x": 31, "y": 29},
-    {"name": "bor", "x": 35, "y": 29},
-    {"name": "bor", "x": 39, "y": 29},
     {"name": "bor", "x": 43, "y": 29},
     {"name": "bor", "x": 47, "y": 29},
     {"name": "bor", "x": 51, "y": 29},
@@ -288,6 +282,14 @@
     {"name": "koshara", "x": 7, "y": 20},
     {"name": "kolibka", "x": 15, "y": 17},
     {"name": "grancharnitsa", "x": 12, "y": 7},
-    {"name": "tablo_obyavi", "x": 26, "y": 5}
+    {"name": "tablo_obyavi", "x": 26, "y": 5},
+    {"name": "house_a", "x": 27, "y": 27},
+    {"name": "kupa_slama", "x": 31, "y": 27},
+    {"name": "kirpich_yama", "x": 32, "y": 27},
+    {"name": "kirpich_yama", "x": 33, "y": 27},
+    {"name": "kirpich_sushilnya", "x": 35, "y": 29},
+    {"name": "kirpich_sushilnya", "x": 36, "y": 29},
+    {"name": "kirpich_sushilnya", "x": 37, "y": 29},
+    {"name": "kirpicharnitsa", "x": 39, "y": 27}
   ]
 }

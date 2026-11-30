@@ -3231,5 +3231,75 @@
     "kind": "furniture",
     "name_bg": "Таблото с поръчки",
     "where": "площадът в селото (29.11.2026)"
+  },
+  {
+    "file": "kirpicharnitsa.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": "building",
+    "name_bg": "Кирпичарницата (отвън)",
+    "where": "кирпичарницата (30.11.2026)"
+  },
+  {
+    "file": "kirpich_sushilnya.png",
+    "size": [
+      64,
+      64
+    ],
+    "kind": "furniture",
+    "name_bg": "Сушилня за кирпичи",
+    "where": "кирпичарницата (30.11.2026)"
+  },
+  {
+    "file": "kirpich_yama.png",
+    "size": [
+      64,
+      64
+    ],
+    "kind": "furniture",
+    "name_bg": "Яма с пръст",
+    "where": "кирпичарницата (30.11.2026)"
+  },
+  {
+    "file": "kupa_slama.png",
+    "size": [
+      64,
+      80
+    ],
+    "kind": "furniture",
+    "name_bg": "Купа слама",
+    "where": "кирпичарницата (30.11.2026)"
+  },
+  {
+    "file": "korito_kal.png",
+    "size": [
+      128,
+      64
+    ],
+    "kind": "furniture",
+    "name_bg": "Корито за газене на кал",
+    "where": "кирпичарницата (30.11.2026)"
+  },
+  {
+    "file": "masa_kalapi.png",
+    "size": [
+      128,
+      80
+    ],
+    "kind": "furniture",
+    "name_bg": "Маса с калъпи за кирпич",
+    "where": "кирпичарницата (30.11.2026)"
+  },
+  {
+    "file": "kup_kirpichi.png",
+    "size": [
+      64,
+      80
+    ],
+    "kind": "furniture",
+    "name_bg": "Купчина сухи кирпичи",
+    "where": "кирпичарницата (30.11.2026)"
   }
 ]
