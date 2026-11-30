@@ -23,6 +23,7 @@
     "h": 1,
     "solid": true
   },
+  "masa_obyad": {"layer": "object", "w": 1, "h": 1, "solid": true},
   "bar": {
     "layer": "object",
     "w": 1,

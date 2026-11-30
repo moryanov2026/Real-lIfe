@@ -40,7 +40,9 @@
     {"name": "chuval", "x": 1, "y": 1},
     {"name": "chuval", "x": 6, "y": 1},
     {"name": "chuval", "x": 6, "y": 3},
-    {"name": "barrel", "x": 1, "y": 3}
+    {"name": "barrel", "x": 1, "y": 3},
+    {"name": "masa_obyad", "x": 5, "y": 4},
+    {"name": "chair_left", "x": 6, "y": 4}
   ],
   "точки": {"воденица": [3, 3]},
   "гост": [5, 2],

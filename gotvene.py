@@ -12,6 +12,7 @@ import os
 import random
 import time
 
+import shrift
 import pygame
 
 import gotvene2
@@ -19,6 +20,7 @@ import gotvene3
 import gotvene4
 import gotvene5
 import gotvene6
+import gotvene8
 import gotvene7
 import tiles
 
@@ -118,7 +120,8 @@ def оценка(качество):
     return "Не стана", 0
 
 
-class Стъпка(gotvene2.НовиИгри, gotvene3.ОщеИгри, gotvene4.ЗанаятиИгри, gotvene5.УчилищеИгри, gotvene6.ГораИгри, gotvene7.ГрънчарИгри):
+class Стъпка(gotvene2.НовиИгри, gotvene3.ОщеИгри, gotvene4.ЗанаятиИгри, gotvene5.УчилищеИгри, gotvene6.ГораИгри, gotvene7.ГрънчарИгри,
+             gotvene8.ЛовИгри):
     """Една стъпка от рецептата = една мини игра. Играта я вика: клавиш(събитие), обнови(), нарисувай(екран).
     Когато край е True: резултат = {"item", "quality"} или None (отказ)."""
 
@@ -164,7 +167,7 @@ class Стъпка(gotvene2.НовиИгри, gotvene3.ОщеИгри, gotvene4.
     # ---------- общо ----------
     def шрифт(self, размер, удебелен=False):
         if (размер, удебелен) not in self.ш:
-            self.ш[(размер, удебелен)] = pygame.font.SysFont("arial", размер, bold=удебелен)
+            self.ш[(размер, удебелен)] = shrift.шрифт(размер, bold=удебелен)
         return self.ш[(размер, удебелен)]
 
     def _текст(self, екран, текст, размер, цвят, център, удебелен=False):
@@ -1934,7 +1937,7 @@ class Готвене:
 
     def шрифт(self, размер, удебелен=False):
         if (размер, удебелен) not in self._шрифтове:
-            self._шрифтове[(размер, удебелен)] = pygame.font.SysFont("arial", размер, bold=удебелен)
+            self._шрифтове[(размер, удебелен)] = shrift.шрифт(размер, bold=удебелен)
         return self._шрифтове[(размер, удебелен)]
 
     def _текст(self, екран, текст, размер, цвят, център, удебелен=False):

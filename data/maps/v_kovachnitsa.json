@@ -48,7 +48,9 @@
     {"name": "barrel", "x": 1, "y": 3},
     {"name": "shelf", "x": 6, "y": 1},
     {"name": "shelf", "x": 7, "y": 1},
-    {"name": "chest", "x": 8, "y": 3}
+    {"name": "chest", "x": 8, "y": 3},
+    {"name": "masa_obyad", "x": 7, "y": 4},
+    {"name": "chair_up", "x": 7, "y": 5}
   ],
   "точки": {"ковачница": [4, 3]},
   "гост": [6, 3],

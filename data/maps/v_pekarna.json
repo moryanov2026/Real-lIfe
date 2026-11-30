@@ -49,7 +49,9 @@
     {"name": "shelf", "x": 7, "y": 1},
     {"name": "shelf", "x": 8, "y": 1},
     {"name": "chuval", "x": 1, "y": 4},
-    {"name": "chuval", "x": 8, "y": 4}
+    {"name": "chuval", "x": 8, "y": 4},
+    {"name": "masa_obyad", "x": 2, "y": 4},
+    {"name": "chair_up", "x": 2, "y": 5}
   ],
   "точки": {"пекарна": [3, 3]},
   "гост": [6, 4],

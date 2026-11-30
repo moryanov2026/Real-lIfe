@@ -68,6 +68,8 @@
     {"name": "bar", "x": 8, "y": 3},
     {"name": "cash", "x": 9, "y": 3},
     {"name": "chest", "x": 1, "y": 5},
-    {"name": "chest", "x": 10, "y": 5}
+    {"name": "chest", "x": 10, "y": 5},
+    {"name": "masa_obyad", "x": 1, "y": 6},
+    {"name": "chair_left", "x": 2, "y": 6}
   ]
 }

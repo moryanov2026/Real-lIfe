@@ -18,6 +18,7 @@ import math
 import os
 import random
 
+import shrift
 import pygame
 
 import tiles
@@ -177,7 +178,7 @@ class Свирене:
     def шрифт(self, размер, удебелен=False):
         ключ = (размер, удебелен)
         if ключ not in self.ш:
-            self.ш[ключ] = pygame.font.SysFont("arial", размер, bold=удебелен)
+            self.ш[ключ] = shrift.шрифт(размер, bold=удебелен)
         return self.ш[ключ]
 
     def започни(self):

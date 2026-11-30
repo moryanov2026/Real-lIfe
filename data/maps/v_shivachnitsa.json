@@ -48,7 +48,9 @@
     {"name": "table", "x": 7, "y": 3},
     {"name": "chair_down", "x": 7, "y": 2},
     {"name": "chest", "x": 8, "y": 1},
-    {"name": "shelf", "x": 6, "y": 1}
+    {"name": "shelf", "x": 6, "y": 1},
+    {"name": "masa_obyad", "x": 1, "y": 5},
+    {"name": "chair_left", "x": 2, "y": 5}
   ],
   "точки": {"шивачница": [3, 3]},
   "гост": [6, 4],

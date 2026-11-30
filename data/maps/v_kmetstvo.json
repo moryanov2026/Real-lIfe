@@ -58,7 +58,9 @@
     {"name": "table_big", "x": 5, "y": 3},
     {"name": "chair_down", "x": 5, "y": 2},
     {"name": "chair_up", "x": 5, "y": 4},
-    {"name": "chair_up", "x": 6, "y": 4}
+    {"name": "chair_up", "x": 6, "y": 4},
+    {"name": "masa_obyad", "x": 9, "y": 5},
+    {"name": "chair_up", "x": 9, "y": 6}
   ],
   "точки": {"кметство": [5, 5]},
   "гост": [6, 2],

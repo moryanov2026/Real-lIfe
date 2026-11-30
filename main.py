@@ -18,6 +18,7 @@ import threading
 import time
 
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+import shrift
 import pygame
 
 import net
@@ -27,6 +28,8 @@ import klient_novo3
 import klient_novo4
 import klient_novo5
 import klient_novo6
+import klient_inventar
+import klient_lov
 import poruchki
 import zoom
 import render
@@ -87,7 +90,8 @@ class Връзка:
 
 
 class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
-           klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин):
+           klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин, klient_inventar.ИнвентарКлиентМиксин,
+           klient_lov.ЛовКлиентМиксин):
     def __init__(self, шрифт, шрифт_малък, шрифт_голям):
         self.шрифт, self.малък, self.голям = шрифт, шрифт_малък, шрифт_голям
         self.екран_вид = "меню"              # меню / избор / игра
@@ -132,6 +136,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self.склад, self.чисти_чинии, self.мръсни, self.днес = {}, 0, [], {}
         self.отчет = None                    # отчетът за деня (идва от сървъра, когато кръчмата затвори)
         self.покажи_склад = False            # K = складът
+        self.инвентар_пр = None              # I = торбата (klient_inventar.py)
         self.управление = None               # M = прозорецът на собственика: {"раздел", "ред"}
         self.карти = {}                      # krachma, selo (от сървъра)
         self.моя_карта = "krachma"           # на коя карта е моята персона
@@ -262,6 +267,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self.днес = с.get("today", {})
         self.упр = с.get("manage", self.упр)
         self.заведения = с.get("venues", self.заведения)
+        self.чакат_ядене = с.get("waiting_food", 0)
         бележка = self.заведения.get("notes", {}).get(self.мое_id)
         if бележка and not (self.известие and self.известие[0] == бележка):
             self.известие = (бележка, time.perf_counter() + 2.5)
@@ -312,7 +318,8 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
     def изпрати_вход(self, dx, dy, сега):
         if not self.връзка or self.екран_вид != "игра":
             return
-        if self.свирене or self.готвене or self.управление or self.покажи_склад or self.отчет or self.покажи_пазар:
+        if self.свирене or self.готвене or self.управление or self.покажи_склад or self.отчет or self.покажи_пазар \
+                or self.инвентар_пр is not None:
             dx = dy = 0                       # докато свири / готви / гледа прозорец, не ходи
         if (dx, dy) != self.последен_вход or сега - self.време_вход > ИНТЕРВАЛ_ВХОД:
             self.връзка.прати({"t": "input", "dx": dx, "dy": dy})
@@ -482,6 +489,13 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                     render.нарисувай_витрина(свят, self.витрина, о["x"] * 64 - кам_x, о["y"] * 64 - кам_y)
         render.нарисувай_поръчки(свят, рисувани, self.станции if self.моя_карта == "krachma" else [],
                                  кам_x, кам_y, self.меню.get("търпение", 90))
+        if self.моя_карта == "krachma" and self.карта:                     # таблото с поръчките
+            имена = {к: д.get("име", к) for к, д in self.меню.get("предмети", {}).items()}
+            for о in self.карта["objects"]:
+                if о["name"] == "menu_board":
+                    render.нарисувай_табло_поръчки(свят, zoom.ОстърШрифт(self.малък, self.з), рисувани, self.станции,
+                                                   имена, о["x"] * 64 - кам_x, о["y"] * 64 - кам_y,
+                                                   self.меню.get("търпение", 90))
         for п in рисувани:                        # какво мисли гостът, след като е ял: сърце / сиво сърце
             настр = п.get("mood", -1)
             if настр is None or настр < 0.3 or п.get("away"):
@@ -516,7 +530,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             н = self.шрифт.render("Адрес за учениците: %s" % self.адрес_за_класа, True, (255, 220, 60))
             екран.blit(н, (10, в - 30))
         if аз and self.моя_роля() != "музикант":
-            н = self.малък.render("F = седни / стани     J = писма     H = книгата     L = умения     P = пазар" + ("     K = склад" if not poruchki.гост(self.моя_роля(), self.меню) else "")
+            н = self.малък.render("F = седни / стани     I = торба     J = писма     H = книгата     L = умения     P = пазар" + ("     K = склад" if not poruchki.гост(self.моя_роля(), self.меню) else "")
                                   + ("     M = управление" if self.моя_роля() == "собственик" else ""),
                                   True, (230, 220, 200))
             екран.blit(н, (ш - н.get_width() - 12, в - 26))
@@ -530,6 +544,14 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             фон.fill((0, 0, 0, 150))
             екран.blit(фон, (ш - н.get_width() - 20, 34))
             екран.blit(н, (ш - н.get_width() - 12, 37))
+        if аз and getattr(self, "чакат_ядене", 0) and not poruchki.гост(self.моя_роля(), self.меню) \
+                and self.моя_роля() != "музикант" and аз.get("map", "krachma") == "krachma":
+            н = self.шрифт.render("%d гости чакат: няма сготвено от менюто - сготви нещо!" % self.чакат_ядене,
+                                  True, (255, 200, 120))
+            фон = pygame.Surface((н.get_width() + 16, н.get_height() + 6), pygame.SRCALPHA)
+            фон.fill((0, 0, 0, 150))
+            екран.blit(фон, (ш - н.get_width() - 20, 68))
+            екран.blit(н, (ш - н.get_width() - 12, 71))
         if аз and self.моя_роля() == "музикант":
             н = self.шрифт.render("E = свири на кавала    F = седни", True, (255, 230, 150))
             екран.blit(н, (ш - н.get_width() - 12, в - 30))
@@ -602,6 +624,8 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             екран.blit(т, т.get_rect(center=(ш // 2, в // 2 - 120)))
         if self.покажи_склад:
             self._нарисувай_склад(екран)
+        if self.инвентар_пр is not None:
+            self._нарисувай_инвентар(екран)
         if self.покажи_пазар:
             self._нарисувай_пазар(екран)
         if self.управление is not None:
@@ -680,6 +704,10 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             self.адрес_за_класа = ""
         elif self.екран_вид == "игра" and self.отчет and к in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE, pygame.K_e):
             self.отчет = None                    # прочетох отчета
+        elif self.екран_вид == "игра" and self.инвентар_пр is not None:
+            self.клавиш_инвентар(к)
+        elif self.екран_вид == "игра" and к == pygame.K_i and not self.строене:
+            self.отвори_инвентар()
         elif self.екран_вид == "игра" and self.управление is not None:
             self._клавиш_управление(к)
         elif self.екран_вид == "игра" and self.книга is not None:
@@ -953,6 +981,12 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         вътре = self._вътре_e(аз)                # в къща: почивка, гостуване (klient_novo5.py)
         if вътре is not None:
             return вътре
+        обяд = self._обяд_e(аз)                  # масата за обяд в работилницата (klient_novo5.py)
+        if обяд is not None:
+            return обяд
+        лов = self._лов_e(аз)                    # ловецът: гората и пазарът (klient_lov.py)
+        if лов is not None:
+            return лов
         стаи = self._училище_стаи_e(аз)          # библиотека, столова, салон, тоалетни (klient_novo5.py)
         if стаи is not None:
             return стаи
@@ -1242,7 +1276,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         """Един клавиш - един прозорец: натискаш го - отваря се, натискаш го пак - затваря се.
         Ако е отворен друг прозорец, той се затваря и се отваря новият."""
         прозорци = {pygame.K_l: "ум_панел", pygame.K_h: "книга", pygame.K_j: "тетрадка", pygame.K_m: "управление",
-                    pygame.K_p: "покажи_пазар", pygame.K_k: "покажи_склад"}
+                    pygame.K_p: "покажи_пазар", pygame.K_k: "покажи_склад", pygame.K_i: "инвентар_пр"}
         if к not in прозорци:
             return False
         отворен = next((и for и in прозорци.values() if getattr(self, и, None) not in (None, False)), None)
@@ -1345,7 +1379,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         if self.ферма.get("season"):
             т = self.шрифт.render("%s, днес: %s" % (self.ферма["season"].capitalize(), self.ферма.get("weather", "")), True, (200, 230, 255))
             екран.blit(т, (кутия.right - т.get_width() - 20, кутия.y + 18))
-        екран.blit(self.малък.render("Сергиите (местно: колкото по-малко, толкова по-скъпо)", True, (200, 190, 170)), (кутия.x + 20, кутия.y + 58))
+        екран.blit(self.малък.render("Сергиите (малко стока = по-скъпо)", True, (200, 190, 170)), (кутия.x + 20, кутия.y + 58))
         for и, (к, (брой, цена)) in enumerate(self.ферма.get("market", {}).items()):
             y = кутия.y + 84 + и * 24
             екран.blit(render.картинка_предмет(self.склад_данни.get("продукти", {}).get(к, {}).get("икона", к), 16), (кутия.x + 24, y + 2))
@@ -1605,8 +1639,8 @@ def самопроверка():
     try:
         pygame.init()
         pygame.display.set_mode((960, 540))
-        игра = Игра(pygame.font.SysFont("arial", 20), pygame.font.SysFont("arial", 14),
-                    pygame.font.SysFont("arial", 40, bold=True))
+        игра = Игра(shrift.шрифт(20), shrift.шрифт(14),
+                    shrift.шрифт(40, bold=True))
         игра.играй_сам()
         def чакай(условие):
             край = time.time() + 5
@@ -1644,8 +1678,8 @@ def главна():
     прозорец = Прозорец()
     if "--full" in sys.argv:
         прозорец.смени_цял_екран()
-    игра = Игра(pygame.font.SysFont("arial", 20), pygame.font.SysFont("arial", 14),
-                pygame.font.SysFont("arial", 40, bold=True))
+    игра = Игра(shrift.шрифт(20), shrift.шрифт(14),
+                shrift.шрифт(40, bold=True))
     игра.преобразувай_мишка = прозорец.мишка
     часовник = pygame.time.Clock()
     pygame.key.start_text_input()

@@ -23,6 +23,7 @@ import copy
 import os
 import sys
 
+import shrift
 import pygame
 
 import tiles
@@ -463,7 +464,7 @@ class Редактор:
             текст = ""
         изглед.blit(слой, (0, 0))
         if текст:
-            ш = pygame.font.SysFont("arial", 16, bold=True).render(текст, True, (255, 255, 255))
+            ш = shrift.шрифт(16, bold=True).render(текст, True, (255, 255, 255))
             изглед.blit(ш, (клетка[0] * ПЛОЧКА - к_x + ПЛОЧКА + 4, клетка[1] * ПЛОЧКА - к_y + ПЛОЧКА + 2))
 
     # ---------- главен цикъл ----------
@@ -562,7 +563,7 @@ def главна():
     pygame.init()
     прозорец = pygame.display.set_mode((ПРОЗОРЕЦ_Ш, ПРОЗОРЕЦ_В))
     pygame.display.set_caption("Real Life - редактор на карти")
-    шрифт = pygame.font.SysFont("arial", 14)
+    шрифт = shrift.шрифт(14)
     часовник = pygame.time.Clock()
     р = Редактор(път)
     работи = True
