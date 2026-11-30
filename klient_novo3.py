@@ -110,8 +110,9 @@ class Ново3КлиентМиксин:
             if к.get("campaign") and self.мое_id != к.get("mayor") and self.мое_id not in к.get("candidates", []):
                 return "E = кандидатирай се за кмет"
             if self.мое_id == к.get("mayor"):
-                return ("E = смени пазарния ден (сега: %s)" % ДНИ[к.get("market_day", 2)], "send",
-                        {"t": "mini", "op": "pazaren_den", "quality": 1})
+                брой = len(getattr(self, "папка_кл", {}).get("docs", []))
+                return ("E = папката на кмета (%s)" % ("%d документа чакат подпис" % брой if брой else "няма нови документи"),
+                        "papka", None)
             пр = к.get("project")
             if пр:
                 return "E = дари %d лв за „%s“ (%d/%d)" % (self.кмет_данни3.get("дарение", 10), пр["name"], к.get("fund", 0), пр["goal"])

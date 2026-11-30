@@ -156,6 +156,9 @@
     {"name": "wall", "x": 28, "y": 6},
     {"name": "wall", "x": 29, "y": 6},
     {"name": "wall", "x": 30, "y": 6},
-    {"name": "menu_board", "x": 22, "y": 2}
+    {"name": "menu_board", "x": 22, "y": 2},
+    {"name": "bench_left", "x": 6, "y": 6},
+    {"name": "table_big", "x": 3, "y": 7},
+    {"name": "chair_left", "x": 5, "y": 7}
   ]
 }

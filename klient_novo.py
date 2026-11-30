@@ -290,6 +290,8 @@ class НовоКлиентМиксин:
                 for пид, в in приятели]
 
     def _име_нещо(self, к):
+        if к == "solnica":
+            return "солница"
         if к in self.меню.get("предмети", {}):
             return self.меню["предмети"][к]["име"].lower()
         return self._име_продукт(к).lower()
