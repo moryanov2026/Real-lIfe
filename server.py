@@ -275,7 +275,7 @@ class Сървър:
             к["пощальон"].прати((json.dumps(с, ensure_ascii=False) + "\n").encode("utf-8"), важно=True)
 
     def _до_всички(self, с):
-        данни = (json.dumps(с, ensure_ascii=False) + "\n").encode("utf-8")   # кодираме веднъж
+        данни = net.свит_ред(с)                   # кодираме и свиваме веднъж за всички (net.py)
         for к in list(self.клиенти.values()):
             к["пощальон"].прати(данни, важно=False)
 

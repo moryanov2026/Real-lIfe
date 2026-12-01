@@ -216,8 +216,8 @@ class Ново5КлиентМиксин:
                 return ("E = нахрани се у дома (%d лв)" % self.жив_д5.get("у_дома", {}).get("цена", 3), "send",
                         {"t": "mini", "op": "hrana:dom", "quality": 1})
             if self._до_обект(аз, "leglo", 90):
-                return ("E = почини си в леглото", "send", {"t": "mini", "op": "pochivka", "quality": 1})
-            return "У дома си. Леглото връща енергия (E до него)."
+                return ("E = легни си (енергията се връща, докато лежиш)", "send", {"t": "mini", "op": "pochivka", "quality": 1})
+            return "У дома си. E до леглото = легни си."
         if стопанин.get("away"):
             if self._близо(аз, к.get("гост", [5, 3]), 110):
                 return ("E = гостувай на %s (почерпка и приказка)" % име, "send", {"t": "mini", "op": "gosti", "quality": 1})

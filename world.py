@@ -238,6 +238,7 @@ class Персона:
         self.път = []                           # NPC персонал: точките по пътя до целта (около масите)
         self.път_до = None
         self.седи = None                        # номер на мястото (стол/пейка), на което седи
+        self.лежи = None                        # (x, y) на легло: лежи и си почива (vatre.py: легни)
         self.сметка = 0                         # гостът: колко дължи (плаща, като се наяде)
         self.преди_сядане = None                # откъде е седнал (там става)
         self.към_място = None                   # NPC отива да седне на това място
@@ -268,9 +269,12 @@ class Персона:
             скорост *= 0.6 + 0.4 * self.енергия / УМОРА_ПОД
         скорост *= getattr(self, "кон_пъти", 1.0)        # на кон - по-бързо (selo3.py)
         нов_x = self.x + dx * скорост * време
+        нов_y = self.y + dy * скорост * време
+        if self.кутия().collidelist(препятствия) != -1:        # заседнал (в реката, в стена): излиза свободно
+            self.x, self.y = нов_x, нов_y
+            return
         if self.кутия(нов_x, self.y).collidelist(препятствия) == -1:   # collidelist: бързо, в C
             self.x = нов_x
-        нов_y = self.y + dy * скорост * време
         if self.кутия(self.x, нов_y).collidelist(препятствия) == -1:
             self.y = нов_y
 
@@ -286,7 +290,7 @@ class Персона:
         return {"id": self.id, "x": round(self.x, 1), "y": round(self.y, 1),
                 "ctrl": "human" if self.контролер is not None else "npc", "player": self.играч,
                 "walk": self.върви, "dir": self.посока, "play": self.свири, "dance": self.хоро,
-                "sit": self.посока if self.седи is not None else "",
+                "sit": self.посока if self.седи is not None else "", "lie": 1 if self.лежи else 0,
                 "energy": round(self.енергия), "money": self.пари,
                 "song": self.песен or "", "song_t": round(self.песен_време, 2),
                 "hold": self.носи or "", "want": self.иска or "", "eat": self.яде or "",
@@ -666,6 +670,9 @@ class Свят(ferma.ФермаМиксин, magazin.МагазинМиксин,
                 continue
             if п.седи is not None:
                 self.стани(п)
+                return True
+            if п.лежи:                                   # F в леглото = ставаш
+                self.стани_от_леглото(п)
                 return True
             if п.карта != "krachma":
                 return False
@@ -2577,6 +2584,10 @@ class Свят(ferma.ФермаМиксин, magazin.МагазинМиксин,
                 self._npc(п, време)
             elif п.свири:
                 п.върви = False                 # докато свири, стои на място
+            elif п.лежи:
+                if abs(п.dx) > 0.01 or abs(п.dy) > 0.01:
+                    self.стани_от_леглото(п)    # тръгне ли, става от леглото (vatre.py)
+                п.върви = False
             elif п.седи is not None:
                 if abs(п.dx) > 0.01 or abs(п.dy) > 0.01:
                     self.стани(п)               # тръгне ли, става
@@ -2614,6 +2625,9 @@ class Свят(ferma.ФермаМиксин, magazin.МагазинМиксин,
             if self.село:
                 self._знахарка_минута()
             for п in self.персони.values():
+                if п.лежи:                                     # в леглото: почива по-бързо (vatre.py)
+                    п.енергия = min(float(МАКС_ЕНЕРГИЯ), п.енергия + self.вътре_данни.get("сън_на_минута", 2.0))
+                    continue
                 if п.седи is not None and not п.яде:
                     п.енергия = min(float(МАКС_ЕНЕРГИЯ), п.енергия + ПОЧИВКА_НА_МИНУТА)   # седнал: почива
                     continue

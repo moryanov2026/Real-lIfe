@@ -767,9 +767,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         if self.екран_вид == "игра" and not self.отчет and self.умни_клавиш(к):
             return True                                  # умните NPC-та - F8 (klient_umni.py)
         if self.екран_вид == "игра" and not self.отчет and self.карта_клавиш(к):
-            return
+            return True                                  # False/None = спри играта!
         if self.екран_вид == "игра" and not self.отчет and self.село_клавиш(к):
-            return
+            return True                                  # False/None = спри играта!
         if self.екран_вид == "игра" and not self.отчет and self.игри_клавиш(к):
             return True                                  # масите за игри: Esc
         if self.екран_вид == "игра" and not self.отчет and self.парцел_клавиш(к):
@@ -1099,6 +1099,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
     def _какво_прави_e_текст(self, рисувани, аз):
         if not аз or self.моя_роля() == "музикант":
             return ""
+        if аз.get("lie"):                        # в леглото: E = ставаш (vatre.py: легни)
+            return ("E = стани от леглото", "send",
+                    {"t": "mini", "op": "par_spi" if self.моя_карта == "novo" else "pochivka", "quality": 1})
         вътре = self._вътре_e(аз)                # в къща: почивка, гостуване (klient_novo5.py)
         if вътре is not None:
             return вътре
