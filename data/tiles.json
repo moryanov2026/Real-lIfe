@@ -596,7 +596,8 @@
     "layer": "object",
     "w": 1,
     "h": 1,
-    "solid": false
+    "solid": false,
+    "sort_dy": -76
   },
   "trastika": {
     "layer": "object",
@@ -644,7 +645,8 @@
     "layer": "object",
     "w": 2,
     "h": 2,
-    "solid": false
+    "solid": false,
+    "sort_dy": -140
   },
   "bor": {
     "layer": "object",

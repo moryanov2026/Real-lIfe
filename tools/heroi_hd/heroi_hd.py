@@ -56,7 +56,7 @@ from pix import към_палитра, почисти
     "uchitel":        dict(ред=0, гледа="д", пола=True,  ръце=False, висок=154),
     "uchitel_atanas": dict(ред=0, гледа="л", пола=True,  ръце=False, висок=162),
     "uchitel_iliev":  dict(ред=0, гледа="л", пола=True,  ръце=False, висок=162, крака_от=0.74),
-    "uchitel_petrova":dict(ред=0, гледа="д", пола=True,  ръце=False, висок=154),
+    "uchitel_petrova":dict(ред=0, гледа="л", пола=True,  ръце=False, висок=154),   # отстрани гледа наляво (01.12)
     "vancho":         dict(ред=0, гледа="л", пола=False, ръце=True,  висок=125),
     "zvanar":         dict(ред=0, гледа="л", пола=True,  ръце=True,  висок=160),
     "mimi":           dict(ред=0, гледа="л", пола=True,  ръце=True,  висок=122),
