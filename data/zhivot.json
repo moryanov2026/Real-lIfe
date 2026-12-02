@@ -215,10 +215,13 @@
  "картинка_дете": {
   "м": [
    "vancho",
-   "goshko"
+   "goshko",
+   "dete_m1",
+   "dete_m2"
   ],
   "ж": [
-   "mimi"
+   "mimi",
+   "dete_zh1"
   ]
  },
  "пол": {

@@ -211,9 +211,9 @@ class ЖивотМиксин:
             if п.роля == "ученик":                       # училищна униформа според пола
                 избор = getattr(self, "уч_данни", {}).get("униформа", {}).get(пол) or []
                 нова = избор[sum(map(ord, п.име)) % len(избор)] if избор else п.данни.get("sprite")
-            else:
+            else:                                        # пораснал: прилича на родителя от своя пол
                 избор = к.get(пол) or []
-                нова = избор[sum(map(ord, п.име)) % len(избор)] if избор else None
+                нова = self._прилича(з.get("родители", []), пол, избор, п.име, п.id) if избор else None
         elif пол == self.жив_д.get("пол", {}).get(п.id, пол):
             нова = None                                  # своят пол: оригиналната картинка
         elif п.id in к.get("другия_пол", []):
@@ -229,6 +229,45 @@ class ЖивотМиксин:
             if п.id in self.динамични:
                 self.динамични[п.id] = dict(п.данни)
             self.живот_пром.add(п.id)
+
+    def _черти(self):
+        if not hasattr(self, "_черти_к"):
+            try:
+                with open(os.path.join(tiles.ПАПКА, "data", "cherti.json"), encoding="utf-8") as f:
+                    self._черти_к = json.load(f)
+            except (OSError, ValueError):
+                self._черти_к = {}
+        return self._черти_к
+
+    def _прилича(self, родители, пол, избор, име, пид=None):
+        """От картинките в избор - тази, която най-много прилича на родителя от същия пол (коса, кожа, дрехи;
+        data/cherti.json). Братята и сестрите взимат различни, докато има. Без черти - по името, както преди."""
+        if not избор:
+            return None
+        ч = self._черти()
+        роди = [р for р in родители if р in self.персони]
+        свой = [р for р in роди if self.живот.get(р, {}).get("пол") == пол] or роди
+        образец = None
+        for р in свой:
+            образец = ч.get(self.персони[р].данни.get("sprite") or р)
+            if образец:
+                break
+        if not образец:
+            return избор[sum(map(ord, име)) % len(избор)]
+        заети = set()
+        for р in роди:
+            for д in self.живот.get(р, {}).get("деца", []):
+                if д != пид and д in self.персони:
+                    заети.add(self.персони[д].данни.get("sprite"))
+        свободни = [к for к in избор if к not in заети] or list(избор)
+
+        def разлика(к):
+            о = ч.get(к)
+            if not о:
+                return 1e9
+            d = lambda a, b: sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+            return 2.0 * d(о["коса"], образец["коса"]) + 1.0 * d(о["кожа"], образец["кожа"]) + 0.7 * d(о["дрехи"], образец["дрехи"])
+        return min(свободни, key=lambda к: (разлика(к), к))
 
     def _смени_данни(self, п, **к):
         п.данни.update(к)
@@ -317,8 +356,9 @@ class ЖивотМиксин:
         while пид in self.персони:
             self.живот_брой += 1
             пид = "dete_%d" % self.живот_брой
+        деца_к = д.get("картинка_дете", {}).get(пол, ["vancho"])
         данни = {"id": пид, "name": име, "role": "бебе", "color": list(майка.цвят), "age": 0, "money": 0,
-                 "sprite": self.случаен.choice(д.get("картинка_дете", {}).get(пол, ["vancho"]))}
+                 "sprite": self._прилича([р for р in (майка_id, баща_id) if р], пол, деца_к, име)}
         п = type(майка)(данни)
         self.персони[пид] = п
         self.динамични[пид] = данни

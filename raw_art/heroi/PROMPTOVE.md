@@ -84,3 +84,24 @@ blurry, 3d render, photo, realistic photo, cropped, cut off feet, text, watermar
 ### Гробището и стъкларницата (30.11.2026)
 - **grobar** - old Bulgarian village gravedigger bay Toma, 62 years old, grey stubble beard, grey hair, dark flat cap, long plain grey-brown wool coat, simple off-white shirt, dark brown trousers, black leather boots, calm kind face, empty hands, no tools
 - **steklar** - Bulgarian glassblower master Stoyan, 45 years old, short dark beard, dark hair, white linen shirt with rolled sleeves, teal wool vest, red woven sash belt, brown leather apron, dark trousers, leather opanci shoes, empty hands
+
+
+### Пораснали деца, ученици в униформа и малки деца (01.12.2026)
+Направени с модела Mango 4 в Mage, с листа на стъкларя (steklar.png) за образец на стила, съотношение 2:3. Пред всеки ред стои:
+`Character sheet of a NEW, different person (image 1 is only the art style reference - do not copy that man, his face or his clothes), drawn in exactly the same detailed pixel art style, shading, outline and proportions as image 1: full body, front view, side view and back view of the same character,`
+а след него: `, standing straight, arms slightly away from the body, feet apart, whole figure from head to shoes, 19th century Bulgarian village, plain white background, flat even lighting, consistent design in all three views`
+- **jitel_m1** - young Bulgarian village man, 18 years old, short dark brown hair, clean-shaven, white linen shirt, brown wool vest, red woven sash belt, dark brown trousers, leather opanci shoes, empty hands
+- **jitel_m2** - young Bulgarian village man, 20 years old, curly light-brown hair, thin moustache, cream linen shirt, dark blue wool vest, black woven sash, grey wool trousers, leather opanci shoes, empty hands
+- **jitel_m3** - young Bulgarian village man, 22 years old, black hair, short black beard, embroidered white shirt, black sleeveless wool jacket with red trim, red woven sash belt, black trousers, leather boots, empty hands
+- **jitel_m4** - young Bulgarian village man, 17 years old, blond hair, freckles, white linen shirt with rolled sleeves, green wool vest, brown woven sash, beige trousers, leather opanci shoes, empty hands
+- **jitel_zh1** - young Bulgarian village woman, 18 years old, long dark braid, white embroidered blouse, red sukman dress, black apron with colorful embroidery, leather opanci shoes, empty hands
+- **jitel_zh2** - young Bulgarian village woman, 20 years old, light-brown hair in two braids, red headband, cream blouse, dark blue sleeveless dress, white apron with red embroidery, leather opanci shoes, empty hands
+- **jitel_zh3** - young Bulgarian village woman, 22 years old, black hair in a bun, white headscarf, white embroidered blouse, dark green sukman dress, red woven apron, leather opanci shoes, empty hands
+- **jitel_zh4** - young Bulgarian village woman, 17 years old, blond braid, small flower wreath in her hair, white chemise, ochre yellow vest, red skirt, white apron, leather opanci shoes, empty hands
+- **uchenik_m1** - Bulgarian schoolboy, 12 years old, child proportions, short brown hair, navy blue school uniform jacket with brass buttons, grey trousers, peaked school cap, leather satchel on his back, empty hands
+- **uchenik_m2** - Bulgarian schoolboy, 9 years old, child proportions, ginger hair, freckles, brown school uniform jacket, black trousers, no cap, cloth school bag over the shoulder, empty hands
+- **uchenik_zh1** - Bulgarian schoolgirl, 11 years old, child proportions, two dark braids with white ribbons, dark blue school dress with white collar, black shoes, leather satchel on her back, empty hands
+- **uchenik_zh2** - Bulgarian schoolgirl, 8 years old, child proportions, short light-brown bob hair, brown school dress, white apron, black shoes, small cloth school bag, empty hands
+- **dete_m1** - little Bulgarian village boy, 5 years old, small child proportions, round face, short dark hair, white linen shirt, small red sash, brown short trousers, barefoot, empty hands
+- **dete_m2** - little Bulgarian village boy, 4 years old, small child proportions, blond messy hair, cream shirt, blue little vest, grey trousers, small leather opanci, empty hands
+- **dete_zh1** - little Bulgarian village girl, 5 years old, small child proportions, brown hair in two short braids, white embroidered blouse, red little dress, small apron, barefoot, empty hands
