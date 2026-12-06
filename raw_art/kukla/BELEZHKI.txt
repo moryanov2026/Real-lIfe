@@ -1,0 +1,14 @@
+yunosha sedi_otzad: kadri 1-3 sa otpred (losho), 4-8 otzad sedi (dobre)
+yunosha pregrashta_strana: kadar 5 ima dvama dushi (losho)
+yunosha pregrashta_strana: i kadar 4 (dvama) - da se napravi nanovo
+momche sedi_otzad: losho (otpred + pod agal) - nanovo
+momiche hodi_otpred: кадри 7-8 (долу вдясно) са в профил - да се махнат
+- светъл ореол около фигурите (от белия фон на Mage) личи на тъмен фон - да се изчисти -> ГОТОВО (oreol.py, в geroi.py)
+momiche pregrashta_otpred: кадри 6-7 в профил - махнати в лоши.json
+dyado hodi_otpred: кадри 6-8 в профил - махнати; има лека бяла коса отстрани (подхожда на дядо)
+dyado pregrashta_otpred: ръцете са по-скоро на гърдите (прегръща въздуха) - може да се преправи
+къдрава коса (коса_къдрава в glava.py) - не стои добре, махната от редактора; да се направи по снимка/рисунка
+коса_венец (плитка като венец) - не стои добре (като шлем), НЕ е в редактора; да се направи по рисунка
+
+06.12: dyado pregrashta_otpred - направено наново в Mage (ясна прегръдка), старите снимки в stari_kadri/dyado
+06.12: yunosha sedi_otzad кадри 1-3 и pregrashta_strana кадри 4-5 - махнати (лоши.json)

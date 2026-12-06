@@ -1,0 +1,593 @@
+{
+ "baba_stana": {
+  "otpred": {
+   "7": 3
+  },
+  "otzad": {
+   "0": 4,
+   "1": 5
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "chistach": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "4": 0,
+   "7": 3
+  }
+ },
+ "darvodelets": {
+  "otpred": {
+   "2": 6,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "dete_m1": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "2": 6,
+   "4": 0,
+   "7": 3
+  }
+ },
+ "dete_m2": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "0": 4,
+   "1": 5,
+   "2": 6,
+   "7": 3
+  }
+ },
+ "dete_zh1": {
+  "otpred": {
+   "2": 6,
+   "5": 1,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "direktor": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "dyado_kole": {
+  "otpred": {
+   "7": 3
+  },
+  "otzad": {
+   "0": 4,
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "elena": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "goshko": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "otzad": {
+   "1": 5
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "gotvach": {
+  "otpred": {
+   "3": 2,
+   "4": 0,
+   "5": 1,
+   "6": 2,
+   "7": 2
+  },
+  "otzad": {
+   "0": 4,
+   "1": 5
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "granchar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "6": 2,
+   "7": 3
+  }
+ },
+ "grobar": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "izkupvach_dimo": {
+  "otpred": {
+   "5": 1,
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "jitel_m1": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "jitel_m2": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "jitel_m3": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "jitel_m4": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "jitel_zh1": {
+  "otpred": {
+   "2": 6,
+   "3": 1,
+   "7": 6
+  },
+  "profil": {
+   "2": 6,
+   "7": 3
+  }
+ },
+ "jitel_zh2": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "jitel_zh3": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "jitel_zh4": {
+  "otpred": {
+   "7": 3
+  },
+  "otzad": {
+   "0": 4,
+   "1": 5
+  },
+  "profil": {
+   "0": 4,
+   "1": 5,
+   "2": 6,
+   "7": 3
+  }
+ },
+ "kasier": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "kirpichar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "kmet": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "kovach": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "krachmar": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "lovets_boris": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "lozar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "3": 2,
+   "7": 6
+  }
+ },
+ "mimi": {
+  "otpred": {
+   "2": 6,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "muzikant": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "otets_nikola": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "ovchar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "patnik_angel": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "patnik_hristo": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "patnik_kiril": {
+  "otpred": {
+   "5": 1,
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "patnik_nedelya": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "patnik_niki": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "6": 2,
+   "7": 3
+  }
+ },
+ "pchelar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "pekar": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "2": 1,
+   "6": 5,
+   "7": 3
+  }
+ },
+ "poshtalyon": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "prodavach": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "ribar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "selyanin": {
+  "otpred": {
+   "4": 0,
+   "5": 1,
+   "6": 2,
+   "7": 3
+  },
+  "otzad": {
+   "0": 4,
+   "1": 5,
+   "7": 3
+  },
+  "profil": {
+   "6": 2,
+   "7": 3
+  }
+ },
+ "servitior": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "shivachka": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "snabditel": {
+  "otpred": {
+   "7": 3
+  },
+  "otzad": {
+   "1": 5,
+   "2": 6
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "sobstvenik": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "steklar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "targovets_gosho": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "targovka_pena": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "2": 1,
+   "6": 5,
+   "7": 3
+  }
+ },
+ "uchenik_m1": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "4": 0,
+   "5": 1,
+   "7": 3
+  }
+ },
+ "uchenik_m2": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "uchenik_zh1": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "uchenik_zh2": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "uchitel": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "uchitel_atanas": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "uchitel_iliev": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "uchitel_petrova": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "vancho": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "2": 6,
+   "5": 1,
+   "7": 3
+  }
+ },
+ "vodenichar": {
+  "otpred": {
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "znaharka": {
+  "otpred": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "7": 3
+  }
+ },
+ "zvanar": {
+  "otpred": {
+   "7": 3
+  },
+  "otzad": {
+   "6": 2,
+   "7": 3
+  },
+  "profil": {
+   "6": 2,
+   "7": 3
+  }
+ }
+}

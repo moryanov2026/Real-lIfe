@@ -68,17 +68,22 @@ class Пощальон:
 
 class Сървър:
     def __init__(self, хост="0.0.0.0", порт=net.ПОРТ, път_карта=world.ПЪТ_КАРТА,
-                 папка_персони=world.ПАПКА_ПЕРСОНИ, запис=None):
+                 папка_персони=world.ПАПКА_ПЕРСОНИ, запис=None, тест=False):
         # запис = файл, в който се пази построеното (режим B); ако го има, кръчмата се зарежда от него
         self.запис = запис
         if запис and os.path.exists(запис):
             път_карта = запис
         self.свят = world.Свят(път_карта, папка_персони)
         # запазената игра (пари, склад, часовник): до файла с кръчмата
-        self.запис_игра = (os.path.join(os.path.dirname(запис), "igra.json")
+        self.тест = тест                        # тестовият режим (test_rezhim.py): само "Играй сам"
+        self.запис_игра = (os.path.join(os.path.dirname(запис), "igra_test.json" if тест else "igra.json")
                            if запис and not os.environ.get("REALLIFE_BEZ_ZAPIS") else None)   # selftest не пази
         if self.запис_игра:
-            self.свят.зареди_запис(self.запис_игра)
+            истинска = os.path.join(os.path.dirname(self.запис_игра), "igra.json")
+            if тест and not os.path.exists(self.запис_игра) and os.path.exists(истинска):
+                self.свят.зареди_запис(истинска)          # тестът почва от истинската игра, но се пази отделно
+            else:
+                self.свят.зареди_запис(self.запис_игра)
         self._час = self.свят.минути // 60
         self.слушател = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.слушател.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -246,6 +251,12 @@ class Сървър:
                 карта = self.свят.карти_за_клиента().get(име)       # някой построи нещо в Новия край
                 if карта:
                     self._до_всички_важно({"t": "submap", "name": име, "map": карта})
+        elif т == "test" and self.тест:         # F12: тестовият режим (test_rezhim.py)
+            успех, текст, данни = self.свят.тест_команда(номер, с)
+            if данни is not None:
+                self._прати(номер, {"t": "test_info", "data": данни})
+            if текст:
+                self._прати(номер, {"t": "use_result", "ok": успех, "text": текст})
         elif т == "talent":                     # L: избор на талант
             успех, текст = self.свят.избери_талант(номер, с.get("skill"), с.get("choice", 0))
             if текст:

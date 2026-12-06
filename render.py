@@ -29,11 +29,9 @@ def зареди_картинки(плочки, персони=()):
 
 def _hd_персона(картинки, о, файл, има_прозорец):
     """Подробните картинки на героя (assets/hd/persons/<файл>*.png, кадри 128x128). True = има."""
-    import zoom
     п = os.path.join(tiles.ПАПКА_КАРТИНКИ, "hd", "persons", файл)
     if not os.path.exists(п + "_walk.png"):
         return False
-    Г = ПЛОЧКА * zoom.HD
 
     def лист(име):
         if not os.path.exists(п + име):
@@ -41,28 +39,102 @@ def _hd_персона(картинки, о, файл, има_прозорец):
         л = pygame.image.load(п + име)
         return л.convert_alpha() if има_прозорец else л
 
+    листове = {име: лист("_%s.png" % име) for име in ("walk", "sit", "dance", "play", "dig", "hug")}
+    _нарежи(картинки, о["id"], листове)
+    # шубата (shivachnitsa.py): сив лист + слой за боядисване, боядисва се при първото обличане
+    if os.path.exists(п + "_shuba_walk.png"):
+        картинки["coat_src:" + о["id"]] = {име: (лист("_shuba_%s.png" % име), лист("_shuba_%s_boya.png" % име))
+                                         for име in ("walk", "sit", "dance", "play", "dig", "hug")}
+    return True
+
+
+ЦВЕТОВЕ_ШУБА = None
+
+
+def _цвят_шуба(име):
+    global ЦВЕТОВЕ_ШУБА
+    if ЦВЕТОВЕ_ШУБА is None:
+        try:
+            import json
+            with open(os.path.join(tiles.ПАПКА, "data", "shivachnitsa.json"), encoding="utf-8") as f:
+                ЦВЕТОВЕ_ШУБА = json.load(f).get("цветове", {})
+        except (OSError, ValueError):
+            ЦВЕТОВЕ_ШУБА = {}
+    return ЦВЕТОВЕ_ШУБА.get(име)
+
+
+def _боядисай(основа, слой, цвят):
+    """Сивата дреха в цвета: слой (сиво = сянката, алфа = колко) x цвета x 2, върху основата."""
+    if основа is None:
+        return None
+    if слой is None or not цвят:
+        return основа
+    о = основа.copy()
+    б = слой.copy()
+    б.fill(tuple(цвят) + (255,), special_flags=pygame.BLEND_RGBA_MULT)
+    б.blit(б.copy(), (0, 0), special_flags=pygame.BLEND_RGB_ADD)      # x2: средното сиво е 128
+    о.blit(б, (0, 0))
+    return о
+
+
+def облечи(картинки, пид, цвят):
+    """id на облечения вариант (с шубата в този цвят); прави кадрите първия път."""
+    ключ = "%s#шуба#%s" % (пид, цвят)
+    if "walk:" + ключ not in картинки:
+        изт = картинки.get("coat_src:" + пид) or {}
+        ц = _цвят_шуба(цвят)
+        _нарежи(картинки, ключ, {име: _боядисай(осн, сл, ц) for име, (осн, сл) in изт.items()})
+        for вид in ("walk", "persona", "sit", "dance", "dance_flip", "play", "dig", "hug"):   # няма лист в шуба - старият
+            if вид + ":" + ключ not in картинки and вид + ":" + пид in картинки:
+                картинки[вид + ":" + ключ] = картинки[вид + ":" + пид]
+    return ключ
+
+
+def _нарежи(картинки, пид, листове):
+    """Нарязва листовете на героя на кадри: walk, sit, dance, play, dig, hug."""
+    import zoom
+    Г = ПЛОЧКА * zoom.HD
+    лист = листове.get
+
     def кадри(л, ред, брой):
         return [zoom.остър(л.subsurface((к * Г, ред * Г, Г, Г)).copy()) for к in range(брой)]
 
-    л = лист("_walk.png")
+    л = лист("walk")
+    if л is None:
+        return
     Г = л.get_height() // 3                    # размерът на кадъра идва от листа (128 или по-голям)
     ходи = {посока: кадри(л, р, КАДРИ_ХОДЕНЕ) for р, посока in enumerate(РЕДОВЕ_ХОДЕНЕ)}
     ходи["left"] = кадри(л, 3, КАДРИ_ХОДЕНЕ) if л.get_height() >= 4 * Г else [zoom.обърни(к) for к in ходи["right"]]
-    картинки["walk:" + о["id"]] = ходи
-    картинки["persona:" + о["id"]] = ходи["down"][0]
-    л = лист("_sit.png")
+    картинки["walk:" + пид] = ходи
+    картинки["persona:" + пид] = ходи["down"][0]
+    л = лист("sit")
     if л is not None:
         седи = {посока: кадри(л, р, 4) for р, посока in enumerate(РЕДОВЕ_ХОДЕНЕ)}
         седи["left"] = [zoom.обърни(к) for к in седи["right"]]
-        картинки["sit:" + о["id"]] = седи
-    л = лист("_dance.png")
+        картинки["sit:" + пид] = седи
+    л = лист("dance")
+    if л is not None and л.get_height() >= 3 * Г:   # хоро: 3 реда (отпред, отзад, профил надясно) x 8 кадъра
+        хоро = {посока: кадри(л, р, л.get_width() // Г) for р, посока in enumerate(РЕДОВЕ_ХОДЕНЕ)}
+        хоро["left"] = [zoom.обърни(к) for к in хоро["right"]]
+        картинки["dance:" + пид] = хоро
+    elif л is not None:
+        картинки["dance:" + пид] = кадри(л, 0, л.get_width() // Г)
+        картинки["dance_flip:" + пид] = [zoom.обърни(к) for к in картинки["dance:" + пид]]
+    л = лист("play")
     if л is not None:
-        картинки["dance:" + о["id"]] = кадри(л, 0, л.get_width() // Г)
-        картинки["dance_flip:" + о["id"]] = [zoom.обърни(к) for к in картинки["dance:" + о["id"]]]
-    л = лист("_play.png")
-    if л is not None:
-        картинки["play:" + о["id"]] = кадри(л, 0, л.get_width() // Г)
-    return True
+        картинки["play:" + пид] = кадри(л, 0, л.get_width() // Г)
+    л = лист("dig")                          # копае с мотиката: ред 1 = отпред, ред 2 = отстрани (надясно)
+    if л is not None and л.get_height() >= 2 * Г:
+        копае = {"down": кадри(л, 0, л.get_width() // Г), "right": кадри(л, 1, л.get_width() // Г)}
+        копае["left"] = [zoom.обърни(к) for к in копае["right"]]
+        копае["up"] = копае["right"]
+        картинки["dig:" + пид] = копае
+    л = лист("hug")                               # прегръдка: ред 1 = отпред, ред 2 = отстрани (надясно), 4 кадъра
+    if л is not None and л.get_height() >= 2 * Г:
+        пр = {"down": кадри(л, 0, л.get_width() // Г), "right": кадри(л, 1, л.get_width() // Г)}
+        пр["left"] = [zoom.обърни(к) for к in пр["right"]]
+        пр["up"] = пр["right"]
+        картинки["hug:" + пид] = пр
 
 
 def зареди_персони(картинки, персони):
@@ -100,16 +172,23 @@ def зареди_персони(картинки, персони):
             седи["left"] = [pygame.transform.flip(к, True, False) for к in седи["right"]]
             картинки["sit:" + о["id"]] = седи
         път = tiles.намери_картинка(os.path.join("persons", файл + "_dance.png"))
-        if път:                                  # танцува хоро: лист 512x64, 8 кадъра (отпред)
+        if път:                                  # танцува хоро: лист 512x64 (отпред) или 512x192 (отпред, отзад, профил)
             лист = pygame.image.load(път)
             лист = лист.convert_alpha() if има_прозорец else лист
-            картинки["dance:" + о["id"]] = [лист.subsurface((к * ПЛОЧКА, 0, ПЛОЧКА, ПЛОЧКА)).copy()
-                                            for к in range(лист.get_width() // ПЛОЧКА)]
-            # огледален вариант: когато хорото я води наляво, свободната ръка води напред
-            картинки["dance_flip:" + о["id"]] = [pygame.transform.flip(к, True, False)
-                                                 for к in картинки["dance:" + о["id"]]]
+            ред = lambda р: [лист.subsurface((к * ПЛОЧКА, р * ПЛОЧКА, ПЛОЧКА, ПЛОЧКА)).copy()
+                             for к in range(лист.get_width() // ПЛОЧКА)]
+            if лист.get_height() >= 3 * ПЛОЧКА:
+                хоро = {посока: ред(р) for р, посока in enumerate(РЕДОВЕ_ХОДЕНЕ)}
+                хоро["left"] = [pygame.transform.flip(к, True, False) for к in хоро["right"]]
+                картинки["dance:" + о["id"]] = хоро
+            else:
+                картинки["dance:" + о["id"]] = ред(0)
+            if isinstance(картинки["dance:" + о["id"]], list):
+                # огледален вариант: когато хорото я води наляво, свободната ръка води напред
+                картинки["dance_flip:" + о["id"]] = [pygame.transform.flip(к, True, False)
+                                                     for к in картинки["dance:" + о["id"]]]
         път = tiles.намери_картинка(os.path.join("persons", файл + "_play.png"))
-        if път:                                  # поза "свири": лист 128x64, 2 кадъра
+        if път:                                  # поза "свири": лист 128x64 (2 кадъра) или 512x64 (8 кадъра)
             лист = pygame.image.load(път)
             лист = лист.convert_alpha() if има_прозорец else лист
             картинки["play:" + о["id"]] = [лист.subsurface((к * ПЛОЧКА, 0, ПЛОЧКА, ПЛОЧКА)).copy()
@@ -117,8 +196,24 @@ def зареди_персони(картинки, персони):
     return картинки
 
 
+def изглед_хоро(ъгъл):
+    """Къде е в кръга около музиканта -> кой ред от листа: всички гледат към средата.
+    Отпред на кръга (по-близо до нас) е с гръб, отсреща е с лице, най-отстрани е в профил."""
+    if ъгъл is None:
+        return "down"
+    к, с = math.cos(ъгъл), math.sin(ъгъл)
+    if abs(к) > 0.93:
+        return "left" if к > 0 else "right"
+    return "up" if с > 0 else "down"
+
+
 def кадър_на_персона(п, картинки, време):
     """Кой кадър да се покаже: при ходене се сменят 8 кадъра, на място стои първият."""
+    if п.get("coat") and картинки.get("coat_src:" + п["id"]):     # облечен в шуба (зимата)
+        п = dict(п, id=облечи(картинки, п["id"], п["coat"]))
+    if п.get("hug") and картинки.get("hug:" + п["id"]):         # прегръща: разтваря ръце и остава прегърнал
+        пр = картинки["hug:" + п["id"]].get(п.get("dir", "down")) or картинки["hug:" + п["id"]]["down"]
+        return пр[min(len(пр) - 1, int(време * 6) % (len(пр) + 4))]
     if п.get("sit") and картинки.get("sit:" + п["id"]):       # седи: 2 кадъра сядане, после 2 кадъра седене
         кадри = картинки["sit:" + п["id"]].get(п["sit"]) or картинки["sit:" + п["id"]]["down"]
         от_кога = time.perf_counter() - п.get("седна_в", 0)
@@ -127,6 +222,9 @@ def кадър_на_персона(п, картинки, време):
         if от_кога < 0.24:
             return кадри[1]
         return кадри[2 + int(време * 1.2) % 2]
+    if п.get("dance") and isinstance(картинки.get("dance:" + п["id"]), dict):   # хоро с 3 изгледа
+        хоро = картинки["dance:" + п["id"]][изглед_хоро(п.get("horo_a"))]
+        return хоро[int(време * (6 + 6 * п["dance"])) % len(хоро)]
     if п.get("dance") and картинки.get("dance:" + п["id"]):   # хоро: собствени кадри, по-бързо при хубава музика
         посока = п.get("dir")
         if посока in ("left", "right"):          # нагоре/надолу пазим последната страна
@@ -134,9 +232,12 @@ def кадър_на_персона(п, картинки, време):
         наляво = _СТРАНА_ХОРО.get(п["id"]) == "left"
         хоро = картинки["dance_flip:" + п["id"]] if наляво else картинки["dance:" + п["id"]]
         return хоро[int(време * (6 + 6 * п["dance"])) % len(хоро)]
+    if п.get("dig") and картинки.get("dig:" + п["id"]):       # копае с мотиката (ferma.py)
+        копае = картинки["dig:" + п["id"]].get(п.get("dir", "down")) or картинки["dig:" + п["id"]]["down"]
+        return копае[int(време * 8) % len(копае)]
     if п.get("play") and картинки.get("play:" + п["id"]):     # свири: сменя 2 кадъра в такт
         свири = картинки["play:" + п["id"]]
-        return свири[int(време * 3) % len(свири)]
+        return свири[int(време * (3 if len(свири) <= 2 else 7)) % len(свири)]   # старият лист: 2 кадъра; новият: 8
     кадри = картинки.get("walk:" + п["id"])
     if not кадри:
         return картинки.get("persona:" + п["id"])
@@ -349,6 +450,14 @@ def _шрифт_z(размер):
 def нарисувай_персона(екран, п, картинки, кам_x, кам_y):
     """п е речник с x, y (краката), id, color."""
     x, y = int(п["x"]) - кам_x, int(п["y"]) - кам_y
+    if п.get("_спрайт") is not None:            # животно / предмет с готов кадър (кравата - klient_krava.py)
+        к = п["_спрайт"]
+        ш = п.get("_сянка_ш", 40)
+        сянка = pygame.Surface((ш, 14), pygame.SRCALPHA)
+        pygame.draw.ellipse(сянка, (0, 0, 0, 60), сянка.get_rect())
+        екран.blit(сянка, (x - ш // 2, y - 9))
+        екран.blit(к, (x - к.get_width() // 2, y - к.get_height() + 3))
+        return
     if п.get("lie"):                            # в леглото: главата на възглавницата, тялото под одеялото
         нарисувай_легнал(екран, п, картинки, x, y)
         return
@@ -578,7 +687,43 @@ def картинка_растение(име):
     return _РАСТЕНИЯ[име]
 
 
+_ЦВЕТОВЕ_ПРЕДМЕТИ = None
+
+
+def _цветен_предмет(ключ):
+    """Предмет с цвят ("pokrivka:синя", "pokrivka_mrasna:синя"): иконката, боядисана по слоя _boya."""
+    global _ЦВЕТОВЕ_ПРЕДМЕТИ
+    осн, цвят = ключ.split(":", 1)
+    мръсна = осн.endswith("_mrasna")
+    осн = осн[:-7] if мръсна else осн
+    път = tiles.намери_картинка(os.path.join("items", осн + ".png"))
+    if not път:
+        return None
+    if _ЦВЕТОВЕ_ПРЕДМЕТИ is None:
+        try:
+            import json
+            with open(os.path.join(tiles.ПАПКА, "data", "pokrivki.json"), encoding="utf-8") as f:
+                _ЦВЕТОВЕ_ПРЕДМЕТИ = json.load(f).get("цветове", {})
+        except (OSError, ValueError):
+            _ЦВЕТОВЕ_ПРЕДМЕТИ = {}
+    к = pygame.image.load(път)
+    сл = път.replace(".png", "_boya.png")
+    слой = pygame.image.load(сл) if os.path.exists(сл) else None
+    к = _боядисай(к, слой, _ЦВЕТОВЕ_ПРЕДМЕТИ.get(цвят))
+    if мръсна:
+        к = к.copy()
+        к.fill((150, 130, 110, 255), special_flags=pygame.BLEND_RGBA_MULT)
+        for x, y in ((9, 13), (19, 17), (14, 20)):
+            pygame.draw.circle(к, (70, 45, 30), (x, y), 2)
+    return к
+
+
 def картинка_предмет(ключ, размер=32):
+    if (ключ, размер) not in _ПРЕДМЕТИ and ":" in ключ:
+        к = _цветен_предмет(ключ)
+        if к is not None:
+            к = к.convert_alpha() if pygame.display.get_surface() else к
+            _ПРЕДМЕТИ[(ключ, размер)] = к if размер == к.get_width() else pygame.transform.scale(к, (размер, размер))
     if (ключ, размер) not in _ПРЕДМЕТИ:
         път = tiles.намери_картинка(os.path.join("items", ключ + ".png"))
         if път:

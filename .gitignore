@@ -21,3 +21,7 @@ selftest.txt
 # Запазената игра (пари, склад, ден) - отделна за всеки компютър
 data/saves/igra.json
 data/umni_kluch.json
+
+# Тестовият режим (F12) - включва се само на компютъра на учителя
+data/test_rezhim.json
+data/saves/igra_test.json

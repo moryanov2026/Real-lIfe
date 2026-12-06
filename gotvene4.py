@@ -17,6 +17,25 @@ import pygame
           ["XX.XX", "X...X", "..X..", "X...X", "XX.XX"])          # звезда
 
 
+def _картинка_покривка(цвят):
+    """Покривката (assets/items/pokrivka_plat.png), боядисана, 182x98 - за стана."""
+    import os
+    import tiles
+    п = os.path.join(tiles.ПАПКА_КАРТИНКИ, "items", "pokrivka_plat.png")
+    if not os.path.exists(п):
+        return None
+    осн = pygame.image.load(п)
+    сл = п.replace(".png", "_boya.png")
+    слой = pygame.image.load(сл) if os.path.exists(сл) else None
+    if цвят and слой is not None:
+        б = слой.copy()
+        б.fill(tuple(цвят) + (255,), special_flags=pygame.BLEND_RGBA_MULT)
+        б.blit(б.copy(), (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+        осн = осн.copy()
+        осн.blit(б, (0, 0))
+    return pygame.transform.scale(осн, (182, 98))
+
+
 class ЗанаятиИгри:
     # ---------- фонове ----------
     def _фон_шиене(self, п):
@@ -51,6 +70,11 @@ class ЗанаятиИгри:
         self.клетка_ш, self.т_клетка, self.бод, self.грешки_ш = 0, 0.0, set(), 0
         self.обяснение = ["Шиене", "1) Стан: A и D редом, спокойно - совалката минава напред-назад.",
                           "2) Шевица: иглата минава по квадратчетата - S само на червените (по образеца)."]
+        self.покривка_ш = None
+        if (self.настр or {}).get("плат") == "pokrivka":          # тъкане на покривка: платът е самата покривка
+            self.обяснение = ["Тъкане на покривка", "Станът: A и D редом, спокойно - совалката минава напред-назад.",
+                              "Покривката расте ред по ред. Колкото по-равен е ритъмът, толкова по-хубава."]
+            self.покривка_ш = _картинка_покривка(self.настр.get("цвят"))
 
     def _клавиш_шиене(self, с):
         if с.type != pygame.KEYDOWN:
@@ -70,6 +94,10 @@ class ЗанаятиИгри:
 
     def _обнови_шиене(self, dt):
         self.т_ш += dt
+        if self.фаза_ш == "тъкане" and getattr(self, "покривка_ш", None) is not None:
+            if self.плат >= 1.0 or self.т_ш > 16:                 # покривката: само тъкане
+                self._готово(0.6 * self.плат + 0.4 * self.ритъм_ш)
+            return
         if self.фаза_ш == "тъкане":
             if self.плат >= 1.0 or self.т_ш > 14:
                 self.оценка_плат = self.плат
@@ -91,8 +119,12 @@ class ЗанаятиИгри:
             for x in range(70, 252, 6):                                            # основата
                 pygame.draw.line(п, (240, 236, 220), (x, 30), (x, 130))
             h = int(98 * self.плат)                                                 # изтъканото
-            for и in range(0, h, 4):
-                pygame.draw.rect(п, ((200, 50, 40) if (и // 12) % 2 else (240, 220, 180)), (70, 128 - и, 182, 3))
+            if getattr(self, "покривка_ш", None) is not None and h > 0:           # покривката расте отдолу
+                к = self.покривка_ш
+                п.blit(к, (70, 128 - h), (0, к.get_height() - h, к.get_width(), h))
+            else:
+                for и in range(0, h, 4):
+                    pygame.draw.rect(п, ((200, 50, 40) if (и // 12) % 2 else (240, 220, 180)), (70, 128 - и, 182, 3))
             x = 70 + int(170 * (0.5 + 0.5 * math.sin(self.т_ш * 6))) if self.страна_ш else 70
             pygame.draw.ellipse(п, (150, 110, 60), (x - 6, 120 - h, 24, 8))       # совалката
             self._лента(п, 286, 30, 14, 100, self.ритъм_ш, (0.5, 1.0), (240, 220, 180))

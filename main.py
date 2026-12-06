@@ -29,10 +29,14 @@ import klient_novo4
 import klient_novo5
 import klient_novo6
 import klient_inventar
+import klient_kafe
+import klient_test
+import klient_krava
 import klient_lov
 import klient_den_nosht
 import klient_kmet
 import klient_solnici
+import klient_pokrivki
 import klient_kirpich
 import klient_parceli
 import klient_igri
@@ -102,7 +106,7 @@ class Връзка:
             pass
 
 
-class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
+class Игра(klient_pokrivki.ПокривкиКлиентМиксин, klient_krava.КраваКлиентМиксин, klient_test.ТестКлиентМиксин, klient_kafe.КафеКлиентМиксин, klient_novo6.Ново6КлиентМиксин, klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
            klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин, klient_inventar.ИнвентарКлиентМиксин,
            klient_lov.ЛовКлиентМиксин, klient_den_nosht.ДенНощКлиентМиксин,
            klient_kmet.КметКлиентМиксин, klient_solnici.СолнициКлиентМиксин,
@@ -155,6 +159,10 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self.отчет = None                    # отчетът за деня (идва от сървъра, когато кръчмата затвори)
         self.покажи_склад = False            # K = складът
         self.инвентар_пр = None              # I = торбата (klient_inventar.py)
+        self.надценка_пр = None              # магазинерите: цените и надценката (klient_kafe.py)
+        self.тест_пр = None                  # F12: тестовият режим (klient_test.py)
+        self.тест_вкл = klient_test.тест_включен()
+        self.тест_инфо = None
         self.папка_пр = None                 # папката на кмета (klient_kmet.py)
         self.папка_кл = {}
         self.управление = None               # M = прозорецът на собственика: {"раздел", "ред"}
@@ -170,6 +178,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self._ново_начало()                  # ковач, поща (J), лозе, пазарен ден (klient_novo.py)
         self._ново2_начало()                 # пекарна, риболов, природа, животни (klient_novo2.py)
         self._ново3_начало()                 # шивачница, кметство, училище, дърводелница (klient_novo3.py)
+        self._покр_начало()                  # покривките по масите (klient_pokrivki.py)
         self._ново4_начало()                 # ханът, Книгата на селото (H), постиженията (klient_novo4.py)
         self._ново5_начало()
         self._ново6_начало()                 # дървото на уменията, сърцата, таблото (klient_novo6.py)                 # уменията и талантите (L) (klient_novo5.py)
@@ -177,7 +186,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
     # ---------- свързване ----------
     def играй_сам(self):
         import server
-        self.сървър = server.Сървър(хост="127.0.0.1", порт=0, запис=server.ЗАПИС).старт()
+        self.сървър = server.Сървър(хост="127.0.0.1", порт=0, запис=server.ЗАПИС, тест=self.тест_вкл).старт()
         self.свържи("127.0.0.1", self.сървър.порт)
 
     def създай_за_класа(self):
@@ -260,6 +269,8 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                     self.карта = с["map"]
             elif т == "build_result":
                 self.известие = (с.get("text", ""), time.perf_counter() + (2.0 if с.get("ok") else 3.0))
+            elif т == "test_info":              # F12: местата и нещата за тестовия режим (klient_test.py)
+                self.тест_инфо = с.get("data")
             elif т == "use_result":             # E: поръча / приготвя / взе / сервира / причина
                 self.известие = (с.get("text", ""), time.perf_counter() + 2.5)
             elif т == "manage_result":          # прозорецът на собственика
@@ -294,6 +305,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         self.чакат_ядене = с.get("waiting_food", 0)
         self.папка_кл = с.get("mayorbox", self.папка_кл)
         self.солници_кл = с.get("salt", {})
+        self.покривки_кл = с.get("cloths", {})
         self.кир_кл = с.get("adobe", {})
         self.пар_кл = с.get("plots", {})
         self.игри_кл = с.get("games", {})   # масите за шах, белот, табла (klient_igri.py)
@@ -360,7 +372,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         if not self.връзка or self.екран_вид != "игра":
             return
         if self.свирене or self.готвене or self.управление or self.покажи_склад or self.отчет or self.покажи_пазар \
-                or self.инвентар_пр is not None or self.папка_пр is not None or self.игри_спира_ходене() or self.умни_спира():
+                or self.инвентар_пр is not None or self.надценка_пр is not None or self.тест_пр is not None or self.папка_пр is not None or self.игри_спира_ходене() or self.умни_спира():
             dx = dy = 0                       # докато свири / готви / гледа прозорец / играе на маса, не ходи
         if (dx, dy) != self.последен_вход or сега - self.време_вход > ИНТЕРВАЛ_ВХОД:
             self.връзка.прати({"t": "input", "dx": dx, "dy": dy})
@@ -520,9 +532,12 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                         под.append((к, x * tiles.ПЛОЧКА, y * tiles.ПЛОЧКА, жадно))
         под = self._под_ново(кам_x, кам_y, ш, в) + под + self.под_билки() + self.под_гробове() + self.под_пясък() + self.под_пътека()   # снегът, билките в гората
         self.подготви_зидове()                          # тънките стени в Новия край (klient_parceli.py)
-        render.нарисувай_карта(свят, self.карта, self.плочки, self.картинки, кам_x, кам_y, рисувани, под)
-        for (x, y) in (self.мръсни if self.моя_карта == "krachma" else []):   # мръсните чинии по масите
-            свят.blit(render.картинка_предмет("chiniya_mrasna", 32), (int(x) - 16 - кам_x, int(y) - 16 - кам_y))
+        self.подготви_покривки()                        # масите с покривка (klient_pokrivki.py)
+        render.нарисувай_карта(свят, self.карта, self.плочки, self.картинки, кам_x, кам_y, рисувани + self.крави_рисувани(), под)
+        for ч in (self.мръсни if self.моя_карта == "krachma" else []):   # мръсните чинии (и чашки) по масите
+            x, y = ч[0], ч[1]
+            икона = "chashka_mrasna" if len(ч) > 2 and ч[2] == "chashka" else "chiniya_mrasna"
+            свят.blit(render.картинка_предмет(икона, 32), (int(x) - 16 - кам_x, int(y) - 16 - кам_y))
         self.нарисувай_солници(свят, кам_x, кам_y)      # солниците по масите (klient_solnici.py)
         self.нарисувай_кирпичи(свят, кам_x, кам_y)      # кирпичите на сушилнята (klient_kirpich.py)
         self.нарисувай_гробове(свят, кам_x, кам_y)      # гробовете на гробището (klient_grobishte.py)
@@ -687,6 +702,10 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             self._нарисувай_склад(екран)
         if self.инвентар_пр is not None:
             self._нарисувай_инвентар(екран)
+        if self.надценка_пр is not None:
+            self.нарисувай_надценка(екран)
+        if self.тест_пр is not None:
+            self.нарисувай_тест(екран)
         if self.папка_пр is not None:
             self._нарисувай_папка(екран)
         if self.покажи_пазар:
@@ -796,6 +815,14 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             self.отчет = None                    # прочетох отчета
         elif self.екран_вид == "игра" and self.инвентар_пр is not None:
             self.клавиш_инвентар(к)
+        elif self.екран_вид == "игра" and self.тест_пр is not None:
+            self.клавиш_тест(к)
+        elif self.екран_вид == "игра" and к == pygame.K_F12 and self.тест_може() and not self.готвене:
+            self.отвори_тест()
+        elif self.екран_вид == "игра" and self.надценка_пр is not None:
+            self.клавиш_надценка(к)
+        elif self.екран_вид == "игра" and к == pygame.K_c and not self.строене and not self.готвене:
+            self.кафе_c()
         elif self.екран_вид == "игра" and self.папка_пр is not None:
             self.клавиш_папка(к)
         elif self.екран_вид == "игра" and к == pygame.K_i and not self.строене:
@@ -890,6 +917,8 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                                        "брой": -1, "отм": 0, "род": None, "изпит": None, "дело": 0}
                 elif действие == "igra_klasirane":       # таблото с ранглистите / купите (klient_igri.py)
                     self.игри_класиране(предмет)
+                elif действие == "nadcenka":             # магазинерите: цените (klient_kafe.py)
+                    self.отвори_надценка()
                 elif действие == "send":                 # без мини игра: гласуване, пазарният ден
                     self.връзка.прати(предмет)
                 elif действие == "milk":                 # кравата: мини игра "Доене"
@@ -1061,7 +1090,14 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         return self.описания.get(self.мое_id, {}).get("role", "")
 
     def _подсказка_e(self, рисувани, аз):
-        return self._какво_прави_e(рисувани, аз)[0]
+        текст = self._какво_прави_e(рисувани, аз)[0]
+        х = self.хранилище_тук() if hasattr(self, "хранилище_тук") else None
+        if х:                                       # до рафт / сандък: I го отваря
+            текст = ((текст + "   ") if текст else "") + "I = отвори %s" % х["name"].lower()
+        кафе = self.кафе_подсказка(аз)              # C = кафе (klient_kafe.py)
+        if кафе:
+            текст = ((текст + "   ") if текст else "") + кафе
+        return текст
 
     def миниигра(self):
         return self.свирене or self.готвене
@@ -1072,7 +1108,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             return
         self.готвене.обнови()
         if self.готвене.край:
-            if self.готвене.резултат and self.връзка and self.готвене.резултат["item"] == "_chinii":
+            if self.тест_резултат(self.готвене):
+                pass                                    # проба от тестовия режим: нищо не се праща
+            elif self.готвене.резултат and self.връзка and self.готвене.резултат["item"] == "_chinii":
                 self.връзка.прати({"t": "wash", "quality": self.готвене.резултат["quality"]})
             elif self.готвене.резултат and self.връзка and self.готвене.резултат["item"].startswith("_church_"):
                 self.връзка.прати({"t": "church", "op": self.готвене.резултат["item"][8:],
@@ -1084,6 +1122,8 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                 self.връзка.прати({"t": "milk", "quality": self.готвене.резултат["quality"]})
             elif self.готвене.резултат and self.връзка and self.готвене.резултат["item"] == "_kasa":
                 self.връзка.прати({"t": "till", "quality": self.готвене.резултат["quality"]})
+            elif self.кафе_резултат(self.готвене.резултат):
+                pass                                    # кафе у дома / на масата (klient_kafe.py)
             elif self.готвене.резултат and self.връзка:
                 self.връзка.прати({"t": "cook", "item": self.готвене.резултат["item"],
                                    "quality": self.готвене.резултат["quality"]})
@@ -1102,6 +1142,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         if аз.get("lie"):                        # в леглото: E = ставаш (vatre.py: легни)
             return ("E = стани от леглото", "send",
                     {"t": "mini", "op": "par_spi" if self.моя_карта == "novo" else "pochivka", "quality": 1})
+        маг = self.магазин_купи_e(аз)            # в магазина: купуваш сам, стоката - в торбата (klient_kafe.py)
+        if маг is not None:
+            return маг
         вътре = self._вътре_e(аз)                # в къща: почивка, гостуване (klient_novo5.py)
         if вътре is not None:
             return вътре
@@ -1120,6 +1163,9 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
         лов = self._лов_e(аз)                    # ловецът: гората и пазарът (klient_lov.py)
         if лов is not None:
             return лов
+        покр = self._покривка_e(аз)              # покривките: тъкане, слагане, пране (klient_pokrivki.py)
+        if покр is not None:
+            return покр
         сол = self._солница_e(аз)                # солниците по масите (klient_solnici.py)
         if сол is not None:
             return сол
@@ -1251,15 +1297,23 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                     self.село_инфо = инфо = json.load(f)
             except (OSError, ValueError):
                 self.село_инфо = инфо = {}
-        реколта = аз.get("harvest") or {}
+        реколта = dict(аз.get("harvest") or {})
+        ведра = sum(н[1] for н in аз.get("inv", []) if н[0] == "vedro_mlyako")
+        if ведра:
+            реколта["vedro_mlyako"] = ведра
         if реколта and any(self._близо(аз, к, 90) for к in инфо.get("пазар", [])):
-            return "E = продай на пазара (%s)" % ", ".join("%d %s" % (б, self._име_продукт(к).lower()) for к, б in реколта.items())
+            return "E = продай на пазара (%s)" % ", ".join("%d %s" % (б, "ведро мляко" if к == "vedro_mlyako" else self._име_продукт(к).lower())
+                                                           for к, б in реколта.items())
         if инфо.get("кладенец") and self._близо(аз, инфо["кладенец"], 90):
             return "E = напълни кофата с вода"
         if инфо.get("кокошарник") and self._близо(аз, инфо["кокошарник"], 100):
             return "E = събери яйцата (%d)" % self.ферма.get("eggs", 0) if self.ферма.get("eggs") else "Кокошките още не са снесли"
         if инфо.get("крава") and self._близо(аз, инфо["крава"], 100):
-            return ("E = издои кравата", "milk", None) if self.ферма.get("cow") else "Кравата вече е издоена - след малко пак"
+            if not self.ферма.get("cow"):
+                return "Кравата вече е издоена - след малко пак"
+            if any(н[0] == "vedro_mlyako" for н in аз.get("inv", [])) and not any(н[0] == "vedro" for н in аз.get("inv", [])):
+                return "Ведрото ти е пълно - изпий млякото (I, Y) или го продай на пазара"
+            return ("E = издои кравата (млякото - във ведрото)", "milk", None)
         ниви = {(п[0], п[1]): п for п in self.ферма.get("plots", [])}
         близки = [к for к in ниви if self._близо(аз, к, 70)]
         if not близки:
@@ -1286,7 +1340,7 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
                          key=lambda п: п["y"])
         пред = [п for п in клиенти if math.hypot(п["x"] - аз["x"], п["y"] - аз["y"]) <= 230]
         if not пред:
-            return "Чакаш клиенти"
+            return ("E = цените и надценката (чакаш клиенти)", "nadcenka", None)
         к = min(пред, key=lambda п: math.hypot(п["x"] - аз["x"], п["y"] - аз["y"]))
         if роля == "продавач" and not к.get("basket"):
             return "E = сложи стоката на %s: %s" % (к["name"], ", ".join("%s x%d" % (self._име_продукт(п).lower(), б) for п, б in к["list"].items()))
@@ -1355,12 +1409,12 @@ class Игра(klient_novo6.Ново6КлиентМиксин, klient_novo.Но�
             if self._до_мебел(аз, д.get("склад", ["shelf"])):
                 return "E = разтовари в склада"
             return "Носиш щайга с продукти - занеси я в склада (рафта)"
-        if роля in ("чистач", "собственик") and аз.get("hold", "") in ("", "chiniya_mrasna"):
+        if роля in ("чистач", "собственик") and аз.get("hold", "") in ("", "chiniya_mrasna", "chashka_mrasna"):
             н = аз.get("plates", 0)
             if н and self._до_мебел(аз, [д.get("мивка", "sink")]):
                 return ("E = измий чиниите (%d)" % н, "wash", н)
             if н < д.get("носи_чинии", 4) and any(math.hypot(x - аз["x"], y - аз["y"]) <= poruchki.ДО_ГОСТ
-                                                  for x, y in self.мръсни):
+                                                  for x, y, *_ in self.мръсни):
                 return "E = вземи мръсната чиния"
             if н:
                 return "Носиш %d мръсни чинии - занеси ги на мивката" % н
