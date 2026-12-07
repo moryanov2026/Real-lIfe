@@ -288,9 +288,170 @@ def кадър_на_персона(п, картинки, време):
     if п.get("walk"):
         отместване = sum(ord(б) for б in п["id"]) % КАДРИ_ХОДЕНЕ   # да не крачат всички в такт
         индекс = (int(време * СКОРОСТ_АНИМАЦИЯ) + отместване) % КАДРИ_ХОДЕНЕ
-    else:
-        индекс = 0
+    else:                                      # стои на място
+        пр = картинки.get("hug:" + п["id"])
+        с_шуба = "#шуба#" in п["id"]
+        if isinstance(пр, dict) and пр.get(посока):
+            if посока == "down" and not с_шуба:
+                return пр["down"][0]           # отпред: първият кадър на прегръдката (краката заедно, ръцете долу)
+            if посока in ("left", "right") and len(пр[посока]) >= 4:
+                горе = кадри[посока][0] if с_шуба else пр[посока][0]
+                return _стои_отстрани(горе, пр[посока][3])
+        индекс = _кадър_стои(кадри[посока])
+        if посока == "up":                     # отзад: кадърът, в който двете стъпала са на една височина (краката един до друг)
+            индекс = _кадър_стои_отзад(кадри["up"])
     return кадри[посока][индекс]
+
+
+_СТОИ_ОТЗАД = {}
+
+
+def _кадър_стои_отзад(кадри):
+    """Отзад: кадърът от ходенето, в който левото и дясното стъпало са най-близо на височина -
+    тогава краката минават един до друг и героят изглежда, че стои."""
+    ключ = id(кадри)
+    if ключ in _СТОИ_ОТЗАД and _СТОИ_ОТЗАД[ключ][0] is кадри:
+        return _СТОИ_ОТЗАД[ключ][1]
+    инд, най = 0, None
+    try:
+        import numpy as np
+        for и, кк in enumerate(кадри):
+            а = pygame.surfarray.array_alpha(кк) > 0
+            ys = np.where(а.any(0))[0]
+            if len(ys) == 0:
+                continue
+            г, д = int(ys.min()), int(ys.max())
+            тяло = np.where(а[:, г + (д - г) // 4:г + (д - г) // 2].any(1))[0]
+            ср = (int(тяло.min()) + int(тяло.max())) // 2
+            долу = а[:, г + int((д - г) * 0.7):]
+            л = np.where(долу[:ср].any(0))[0]
+            дс = np.where(долу[ср:].any(0))[0]
+            if len(л) == 0 or len(дс) == 0:
+                continue
+            разлика = abs(int(л.max()) - int(дс.max()))
+            if най is None or разлика < най:
+                най, инд = разлика, и
+    except Exception:
+        инд = 0
+    _СТОИ_ОТЗАД[ключ] = (кадри, инд)
+    return инд
+
+
+def _стои_отзад(кадри):
+    """Отзад всички кадри от ходенето са в крачка. Взема се кадърът, в който краката са най-раздалечени
+    (има празно между тях), под кръста стъпилият крак (по-дългият) се огледва на другата страна -
+    двата крака стоят еднакво, един до друг."""
+    ключ = id(кадри)
+    if ключ in _СТОИ_ОТЗАД and _СТОИ_ОТЗАД[ключ][0] is кадри:
+        return _СТОИ_ОТЗАД[ключ][1]
+    к = кадри[0]
+    try:
+        import numpy as np
+        най = -1
+        for кк in кадри:
+            а = pygame.surfarray.array_alpha(кк) > 0
+            ys = np.where(а.any(0))[0]
+            xs = np.where(а.any(1))[0]
+            if len(ys) == 0:
+                continue
+            г, д = int(ys.min()), int(ys.max())
+            ср0 = (int(xs.min()) + int(xs.max())) // 2
+            долу = а[ср0 - 1:ср0 + 2, г + int((д - г) * 0.65):д]
+            празни = int((~долу.any(0)).sum())                  # колко реда между краката са празни
+            if празни > най:
+                най, к = празни, кк
+    except Exception:
+        к = кадри[0]
+    try:
+        import numpy as np
+        import zoom
+        ш, в = pygame.Surface.get_size(к)
+        сур = pygame.Surface((ш, в), pygame.SRCALPHA)
+        сур.blit(к, (0, 0))
+        ал = pygame.surfarray.array_alpha(сур) > 0
+        ys = np.where(ал.any(0))[0]
+        горе, долу = int(ys.min()), int(ys.max())
+        рез = горе + int((долу - горе) * 0.6)                   # под кръста
+        тяло = np.where(ал[:, горе + (долу - горе) // 4:рез].any(1))[0]
+        ср = (int(тяло.min()) + int(тяло.max())) // 2           # средата на тялото
+        ляво, дясно = ал[:ср, рез:], ал[ср:, рез:]
+        дълж_л = np.where(ляво.any(0))[0].max() if ляво.any() else 0
+        дълж_д = np.where(дясно.any(0))[0].max() if дясно.any() else 0
+        нов = pygame.Surface((ш, в), pygame.SRCALPHA)
+        нов.blit(сур, (0, 0), (0, 0, ш, рез))
+        if дълж_л >= дълж_д:                                    # левият е стъпил
+            пол = сур.subsurface((0, рез, ср, в - рез))
+            нов.blit(пол, (0, рез))
+            нов.blit(pygame.transform.flip(пол, True, False), (ср, рез))
+        else:
+            пол = сур.subsurface((ср, рез, ш - ср, в - рез))
+            нов.blit(пол, (ср, рез))
+            нов.blit(pygame.transform.flip(пол, True, False), (ср - (ш - ср), рез))
+        резултат = zoom.остър(нов) if isinstance(к, zoom.Остър) else нов
+    except Exception:
+        резултат = к
+    _СТОИ_ОТЗАД[ключ] = (кадри, резултат)
+    return резултат
+
+
+_СТОИ_СТРАНА = {}
+
+
+def _стои_отстрани(горе, крака, кръст=0.56, изравни=False):
+    """Отстрани няма кадър „стои“: горната половина е от кадър с ръце покрай тялото, краката (събрани) -
+    от последния кадър на прегръдката. Сглобяват се на кръста."""
+    ключ = (id(горе), id(крака), кръст, изравни)
+    if ключ in _СТОИ_СТРАНА:
+        return _СТОИ_СТРАНА[ключ][1]
+    import zoom
+    ш, в = pygame.Surface.get_size(горе)
+    р = pygame.Surface.get_bounding_rect(горе)
+    рез = р.top + int(р.height * кръст)         # кръстът
+    нов = pygame.Surface((ш, в), pygame.SRCALPHA)
+    рк = pygame.Surface.get_bounding_rect(крака)
+    дх = 0                                     # краката на прегръдката са на същото място
+    if изравни:                                # отзад: краката от кадъра отпред се слагат точно под тялото
+        def среда(с, ред):
+            лента = pygame.Surface.subsurface(с, (0, ред, ш, 2))
+            рр = pygame.Surface.get_bounding_rect(лента)
+            return рр.centerx if рр.width else None
+        а, б = среда(горе, рез - 2), среда(крака, рез)
+        if а is not None and б is not None:
+            дх = а - б
+    нов.blit(крака, (0, 0), (0, рез, ш, в - рез))
+    нов.blit(горе, (0, 0), (0, 0, ш, рез))
+    # краката от другия кадър: долната част
+    нов2 = pygame.Surface((ш, в), pygame.SRCALPHA)
+    нов2.blit(горе, (0, 0), (0, 0, ш, рез))
+    нов2.blit(крака, (дх, рез), (0, рез, ш, в - рез))
+    резултат = zoom.остър(нов2) if isinstance(горе, zoom.Остър) else нов2
+    _СТОИ_СТРАНА[ключ] = ((горе, крака), резултат)
+    return резултат
+
+
+_СТОИ = {}
+
+
+def _кадър_стои(кадри):
+    """Кой кадър от ходенето е „стои“: този, в който долната част (краката) е най-тясна - краката са заедно.
+    Взема се от самото ходене, затова е с дрехите и шубата на героя."""
+    ключ = id(кадри)
+    if ключ in _СТОИ and _СТОИ[ключ][0] is кадри:
+        return _СТОИ[ключ][1]
+    най, инд = None, 0
+    try:
+        for и, к in enumerate(кадри):
+            р = pygame.Surface.get_bounding_rect(к)
+            if р.height <= 0:
+                continue
+            долу = pygame.Surface.subsurface(к, (р.x, р.bottom - р.height // 4, р.width, р.height // 4))
+            ш = pygame.Surface.get_bounding_rect(долу).width
+            if най is None or ш < най:
+                най, инд = ш, и
+    except Exception:
+        инд = 0
+    _СТОИ[ключ] = (кадри, инд)
+    return инд
 
 
 КРАКА_НАПРЕД = 12                 # седналият настрани: с колко пиксела стъпалата са пред пейката
@@ -362,12 +523,421 @@ def _кон_картинка(име):
     return _КОН[име]
 
 
+_КОН_НОВ = {}
+
+
+def _нов_кон():
+    """Новият кон (Mage, 07.12.2026): assets/zhivotni/kon_hodi.png (отстрани, 288x200), kon_otpred.png и
+    kon_otzad.png (200x200), по 8 кадъра; HD = половината в играта."""
+    if not _КОН_НОВ:
+        import zoom
+        for вид, файл, ш in (("right", "kon_hodi", 288), ("down", "kon_otpred", 200), ("up", "kon_otzad", 200)):
+            път = tiles.намери_картинка(os.path.join("zhivotni", файл + ".png"))
+            if not път:
+                _КОН_НОВ["няма"] = True
+                return None
+            л = pygame.image.load(път)
+            if pygame.display.get_surface():
+                л = л.convert_alpha()
+            _КОН_НОВ[вид] = [zoom.остър(л.subsurface((к * ш, 0, ш, л.get_height())).copy()) for к in range(л.get_width() // ш)]
+        _КОН_НОВ["left"] = [zoom.обърни(к) for к in _КОН_НОВ["right"]]
+    return None if _КОН_НОВ.get("няма") else _КОН_НОВ
+
+
+# къде седи ездачът на новия кон: (напред/назад от средата, колко над копитата е долният ръб на седналия)
+СЕДЛО_НОВ = {"right": (-10, 29), "left": (10, 29), "down": (0, 46), "up": (0, 50)}
+_ЕЗДАЧ_СТРАНИЧНО = {}
+ЗАДНИЦА_НАЙ = 46               # отзад: редът (в кадъра на коня) на най-широкото място на задницата
+КРАК_ОТЗАД = 18                # отзад: докъде (под горния ръб на задницата) висят краката
+ЗАДНИЦА_РЕД = 30                # отзад: от този ред (в кадъра на коня) надолу задницата закрива ездача
+
+
+_КРАК_ЕЗДАЧ = {}
+
+
+_ЕЗДАЧ_ОТЗАД = {}
+ЗАДНИЦА_ПОЛУШ = 40             # отзад: половината от широчината на задницата на коня (HD пиксели)
+
+
+def _ездач_отзад(к, до_крака=0, дълж_лог=26):
+    """Седналия кадър отзад -> (горна част без краката, краката, x на левия им ръб, ред на хълбока) - всичко в
+    логически пиксели. Бедрата излизат от хълбока встрани, извиват се над задницата на коня и слизат
+    покрай нея (до_крака: колко под хълбока започва правата част; дълж_лог: колко е дълга тя)."""
+    ключ = (id(к), до_крака, дълж_лог)
+    if ключ in _ЕЗДАЧ_ОТЗАД:
+        return _ЕЗДАЧ_ОТЗАД[ключ][1]
+    import numpy as np
+    import zoom
+    HD = zoom.HD
+    ш, в = pygame.Surface.get_size(к)
+    сур = pygame.Surface((ш, в), pygame.SRCALPHA)
+    сур.blit(к, (0, 0))
+    ал = pygame.surfarray.array_alpha(сур) > 0
+    цв = pygame.surfarray.array3d(сур).astype(int)
+    xs = np.where(ал.any(1))[0]
+    if len(xs) == 0:
+        return None
+    ср = int(round((xs.min() + xs.max()) / 2))
+    м = в / 176.0
+    средата = ал[ср - 2:ср + 3, :].any(0)
+    редове = [y for y in range(в // 2, в) if not средата[y]]
+    if not редове:
+        return None
+    чатал = редове[0]
+    горна = чатал - int(8 * м)
+    X, Y = np.mgrid[0:ш, 0:в]
+    крака = ал & (Y > горна)
+    def част(маска):
+        с = сур.copy()
+        a = pygame.surfarray.pixels_alpha(с)
+        a[~маска] = 0
+        del a
+        return с
+    горе = част(ал & ~крака)
+    ред = ал[:, max(0, горна - int(6 * м)):горна].any(1)
+    кол = np.where(ред)[0]
+    хълбок = (int(кол.max()) - int(кол.min())) // 2 if len(кол) else int(20 * м)
+    # подбедрицата с обувката на левия крак (десният е огледален)
+    лм = крака & (X < ср)
+    хх = np.where(лм.any(1))[0]
+    уу = np.where(лм.any(0))[0]
+    if len(хх) == 0:
+        return None
+    x0, x1, y0, y1 = int(хх.min()), int(хх.max()) + 1, int(уу.min()), int(уу.max()) + 1
+    кк = np.where(лм[:, y1 - (y1 - y0) * 2 // 5:y1].any(1))[0]
+    if len(кк):
+        x0, x1 = int(кк.min()), int(кк.max()) + 1
+    парче = част(лм).subsurface((x0, y0, x1 - x0, y1 - y0)).copy()
+    пш, пв = парче.get_size()
+    # цветът на панталона: от седалката (над чатала, около средата) - там няма обувки и ботуши
+    седалка_м = ал & (Y >= чатал - int(16 * м)) & (Y < чатал) & (abs(X - ср) < int(18 * м))
+    плат_цв = цв[седалка_м]
+    if len(плат_цв) < 5:
+        плат_цв = цв[лм & (Y < y1 - int(10 * м))]
+    if len(плат_цв) < 5:
+        плат_цв = цв[лм]
+    ярк = плат_цв @ np.array([0.3, 0.59, 0.11])
+    о = np.argsort(ярк)
+    тъмен = tuple(int(c) for c in плат_цв[о[len(о) // 8]])
+    среден = tuple(int(c) for c in плат_цв[о[len(о) // 2]])
+    светъл = tuple(int(c) for c in плат_цв[о[len(о) * 3 // 4]])
+    # права част: подбедрицата се изтегля, обувката остава
+    об = min(int(10 * м), пв - 1)
+    дълж = max(8, дълж_лог * HD)
+    права = pygame.Surface((пш, дълж), pygame.SRCALPHA)
+    права.blit(pygame.transform.scale(парче.subsurface((0, 0, пш, пв - об)), (пш, max(1, дълж - об))), (0, 0))
+    права.blit(парче.subsurface((0, пв - об, пш, об)), (0, дълж - об))
+    # общото платно: x=0 е средата на коня, y=0 е хълбокът
+    вътр = ЗАДНИЦА_ПОЛУШ - 6                              # вътрешният ръб на висящия крак (HD от средата)
+    ляв_ръб = вътр + пш + 4
+    до = max(0, до_крака * HD)
+    П = pygame.Surface((2 * ляв_ръб, до + дълж + 4), pygame.SRCALPHA)
+    ц = ляв_ръб
+    дебел = max(4, пш // 2)
+    for страна in (-1, 1):
+        цх_крак = ц + страна * (вътр + пш // 2)             # средата на висящия крак
+        цх_хълб = ц + страна * max(0, хълбок - дебел)       # бедрото тръгва от хълбока
+        rx, ry = abs(цх_крак - цх_хълб), max(1, до + 2)
+        точки = []
+        for i in range(25):
+            т = math.pi / 2 * i / 24
+            точки.append((цх_хълб + страна * rx * math.sin(т), дебел + ry * (1 - math.cos(т))))
+        for (px, py) in точки:                              # тъмен ръб
+            pygame.draw.circle(П, тъмен, (int(px), int(py)), дебел + 1)
+        for (px, py) in точки:
+            pygame.draw.circle(П, среден, (int(px), int(py)), дебел)
+        for (px, py) in точки:                              # светлина отгоре
+            pygame.draw.circle(П, светъл, (int(px), int(py - дебел // 2)), max(1, дебел // 3))
+        крак_с = права if страна < 0 else pygame.transform.flip(права, True, False)
+        П.blit(крак_с, (цх_крак - пш // 2, до + дебел))
+    резултат = (zoom.остър(горе), zoom.остър(П), -ляв_ръб // HD, горна // HD)
+    if len(_ЕЗДАЧ_ОТЗАД) > 200:
+        _ЕЗДАЧ_ОТЗАД.clear()
+    _ЕЗДАЧ_ОТЗАД[ключ] = (к, резултат)
+    return резултат
+
+
+_РЕФ_ОТЗАД = {}
+РЕФ_МАЩАБ = (0.62, 0.55)
+
+
+def _реф_отзад(вид):
+    """Краката на ездач отзад по референция от Mage (07.12.2026): man, woman (сукман), boy.
+    Сива картинка - светлината, прозрачността - формата; .json - къде е средата, горният ръб, стъпалата."""
+    if вид not in _РЕФ_ОТЗАД:
+        import json
+        път = tiles.намери_картинка(os.path.join("zhivotni", "ezdach_otzad_%s.png" % вид))
+        пж = tiles.намери_картинка(os.path.join("zhivotni", "ezdach_otzad.json"))
+        if not път or not пж:
+            _РЕФ_ОТЗАД[вид] = None
+        else:
+            with open(пж, encoding="utf-8") as ф:
+                _РЕФ_ОТЗАД[вид] = (pygame.image.load(път), json.load(ф)[вид])
+    return _РЕФ_ОТЗАД[вид]
+
+
+def _ездач_отзад_реф(к, вид):
+    """Седналия кадър отзад + референцията -> (горната част, краката в цветовете на героя с неговите обувки,
+    средата на краката, горния им ръб над най-широкото на задницата, реда на хълбока) - в логически пиксели."""
+    ключ = (id(к), вид)
+    if ключ in _ЕЗДАЧ_ОТЗАД:
+        return _ЕЗДАЧ_ОТЗАД[ключ][1]
+    import numpy as np
+    import zoom
+    HD = zoom.HD
+    реф = _реф_отзад(вид)
+    if реф is None:
+        return None
+    форма, мета = реф
+    # конят в играта е по-набит от коня в референцията: краката се смаляват (по-силно на височина)
+    мх, му = РЕФ_МАЩАБ
+    форма = pygame.transform.smoothscale(форма, (max(1, int(форма.get_width() * мх)), max(1, int(форма.get_height() * му))))
+    мета = dict(мета, center_x=мета["center_x"] * мх, top_from_rump=мета["top_from_rump"] * му,
+                feet=[[fx * мх, fy * му] for fx, fy in мета["feet"]])
+    ш, в = pygame.Surface.get_size(к)
+    сур = pygame.Surface((ш, в), pygame.SRCALPHA)
+    сур.blit(к, (0, 0))
+    ал = pygame.surfarray.array_alpha(сур) > 0
+    цв = pygame.surfarray.array3d(сур).astype(int)
+    xs = np.where(ал.any(1))[0]
+    ys = np.where(ал.any(0))[0]
+    if len(xs) == 0:
+        return None
+    ср = int(round((xs.min() + xs.max()) / 2))
+    дъно = int(ys.max())
+    м = в / 176.0
+    средата = ал[ср - 2:ср + 3, :].any(0)
+    редове = [y for y in range(в // 2, в) if not средата[y]]
+    if not редове:
+        return None
+    чатал = редове[0]
+    горна = чатал - int(8 * м)
+    X, Y = np.mgrid[0:ш, 0:в]
+    def част(маска):
+        с = сур.copy()
+        a = pygame.surfarray.pixels_alpha(с)
+        a[~маска] = 0
+        del a
+        return с
+    горе = част(ал & (Y <= горна))
+    # цветовете на панталона/сукмана - от седалката
+    седалка_м = ал & (Y >= чатал - int(16 * м)) & (Y < чатал) & (abs(X - ср) < int(18 * м))
+    плат = цв[седалка_м]
+    if len(плат) < 5:
+        плат = цв[ал & (Y > горна)]
+    о = np.argsort(плат @ np.array([0.3, 0.59, 0.11]))
+    плат = плат[о][int(len(о) * .08):int(len(о) * .92) + 1]
+    фш, фв = форма.get_size()
+    сиво = pygame.surfarray.array3d(форма)[:, :, 0].astype(float) / 255.0
+    маска = pygame.surfarray.array_alpha(форма) > 110
+    крака = pygame.Surface((фш, фв + int(14 * м)), pygame.SRCALPHA)
+    инд = ((0.12 + 0.76 * сиво) * (len(плат) - 1)).astype(int)
+    пикс = pygame.surfarray.pixels3d(крака)
+    алфа = pygame.surfarray.pixels_alpha(крака)
+    пикс[:фш, :фв][маска] = плат[инд][маска]
+    алфа[:фш, :фв][маска] = 255
+    del пикс, алфа
+    # обувките на героя - на стъпалата на референцията
+    обув_м = ал & (Y > дъно - int(10 * м))
+    for страна, (сх, су) in zip((X < ср, X >= ср), мета["feet"]):
+        м2 = обув_м & страна
+        if not м2.any():
+            continue
+        ox, oy = np.where(м2)
+        парче = част(м2).subsurface((int(ox.min()), int(oy.min()), int(ox.max() - ox.min()) + 1, int(oy.max() - oy.min()) + 1))
+        крака.blit(парче, (int(сх - парче.get_width() / 2), int(су - парче.get_height() * 0.4)))
+    резултат = (zoom.остър(горе), zoom.остър(крака), мета["center_x"] / HD, мета["top_from_rump"] / HD, горна / HD)
+    if len(_ЕЗДАЧ_ОТЗАД) > 200:
+        _ЕЗДАЧ_ОТЗАД.clear()
+    _ЕЗДАЧ_ОТЗАД[ключ] = (к, резултат)
+    return резултат
+
+
+def _вид_ездач(п, картинки, к):
+    """man / woman / boy - коя референция за краката: жените са със сукман, децата са малки."""
+    if "sukman" in (картинки.get("drehi_src:" + п["id"]) or {}):
+        return "woman"
+    try:
+        import numpy as np
+        ал = pygame.surfarray.array_alpha(к) > 0
+        ys = np.where(ал.any(0))[0]
+        xs = np.where(ал.any(1))[0]
+        в = pygame.Surface.get_height(к)
+        if len(ys) and ys.min() >= 55 * в / 176 and (xs.max() - xs.min()) < 52 * в / 176:
+            return "boy"
+    except Exception:
+        pass
+    return "man"
+
+
+def _крак_ездач():
+    """Формата на крака на ездача (Mage, 07.12.2026): сива картинка - светлината, прозрачността - формата."""
+    if "к" not in _КРАК_ЕЗДАЧ:
+        път = tiles.намери_картинка(os.path.join("zhivotni", "ezdach_krak.png"))
+        _КРАК_ЕЗДАЧ["к"] = pygame.image.load(път) if път else None
+    return _КРАК_ЕЗДАЧ["к"]
+
+
+def _ездач_странично(к, наляво=False):
+    """Седналия кадър отстрани -> ездач: горната част е на героя, а кракът е с формата от Mage
+    (бедрото по коня, свито коляно, подбедрицата надолу), оцветен в цветовете на неговите потури/сукман,
+    с неговата обувка. Вижда се само единият крак. Връща (Остър картинка, (x, y) на седалката)."""
+    ключ = id(к)
+    if ключ in _ЕЗДАЧ_СТРАНИЧНО:
+        return _ЕЗДАЧ_СТРАНИЧНО[ключ][1]
+    import numpy as np
+    import zoom
+    форма = _крак_ездач()
+    if форма is None:
+        return None
+    ш, в = pygame.Surface.get_size(к)
+    сур = pygame.Surface((ш, в), pygame.SRCALPHA)
+    сур.blit(к, (0, 0))
+    if наляво:
+        сур = pygame.transform.flip(сур, True, False)
+    цв = pygame.surfarray.array3d(сур).astype(int)          # [x, y, rgb]
+    ал = pygame.surfarray.array_alpha(сур) > 0
+    xs = np.where(ал.any(1))[0]
+    ys = np.where(ал.any(0))[0]
+    if len(xs) == 0:
+        return None
+    гръб, връх, дъно = int(xs.min()), int(ys.min()), int(ys.max())
+    седалка = int(np.where(ал[гръб:гръб + 14, :].any(0))[0].max())
+    м = в / 176.0
+    хълбок = седалка - int(24 * м)
+    X, Y = np.mgrid[0:ш, 0:в]
+    r, g, b = цв[:, :, 0], цв[:, :, 1], цв[:, :, 2]
+    кожа = (r - b > 45) & (r > g) & (g > b) & (r > 120) & (Y < хълбок + int(26 * м))   # ръцете на коленете
+    крак = (X > гръб + 10) & ~кожа & (Y > хълбок) & ал
+    обувка = крак & (Y > дъно - int(9 * м))
+    плат = крак & ~обувка & (Y < дъно - int(12 * м))
+    цветове = цв[плат]
+    if len(цветове) < 10:
+        return None
+    ред = np.argsort(цветове @ np.array([0.3, 0.59, 0.11]))
+    цветове = цветове[ред][int(len(ред) * .06):int(len(ред) * .94) + 1]
+    # кракът от Mage, уголемен според героя
+    мащаб = (седалка - връх) / 114.0
+    ф = pygame.transform.scale(форма, (max(1, int(форма.get_width() * мащаб)), max(1, int(форма.get_height() * мащаб))))
+    фс = pygame.surfarray.array3d(ф)[:, :, 0].astype(float) / 255.0
+    фа = pygame.surfarray.array_alpha(ф) > 0
+    платно_в = в + int(84 * м)                                 # кракът слиза под седалката
+    готов = pygame.Surface((ш, платно_в), pygame.SRCALPHA)
+    ох, оу = гръб + int(6 * м), хълбок - int(6 * м)
+    фш, фв = ф.get_size()
+    фш2, фв2 = min(фш, ш - ох), min(фв, платно_в - оу)
+    if фш2 > 0 and фв2 > 0:
+        инд = (фс[:фш2, :фв2] * (len(цветове) - 1)).astype(int)
+        пикс = pygame.surfarray.pixels3d(готов)
+        алфа = pygame.surfarray.pixels_alpha(готов)
+        маска = фа[:фш2, :фв2]
+        пикс[ох:ох + фш2, оу:оу + фв2][маска] = цветове[инд][маска]
+        алфа[ох:ох + фш2, оу:оу + фв2][маска] = 255
+        del пикс, алфа
+    # обувката на героя - под края на крака
+    ново_а = pygame.surfarray.array_alpha(готов) > 0
+    if обувка.any() and ново_а.any():
+        лх, лу = np.where(ново_а)
+        дол = int(лу.max())
+        фx = float(лх[лу >= дол - 6].mean())
+        ох_, оу_ = np.where(обувка)
+        dy = дол - int(оу_.min()) - 2
+        dx = int(фx - ох_.mean()) + 3
+        обув = сур.copy()
+        a = pygame.surfarray.pixels_alpha(обув)
+        a[~обувка] = 0
+        del a
+        готов.blit(обув, (dx, dy))
+    горе = сур.copy()
+    a = pygame.surfarray.pixels_alpha(горе)
+    a[крак] = 0
+    del a
+    готов.blit(горе, (0, 0))
+    px, py = гръб + int(16 * м), седалка - int(12 * м)
+    if наляво:
+        готов = pygame.transform.flip(готов, True, False)
+        px = ш - px
+    резултат = (zoom.остър(готов), (px // zoom.HD, py // zoom.HD))
+    if len(_ЕЗДАЧ_СТРАНИЧНО) > 200:
+        _ЕЗДАЧ_СТРАНИЧНО.clear()
+    _ЕЗДАЧ_СТРАНИЧНО[ключ] = (к, резултат)                  # пази к жив, за да не се преизползва id
+    return резултат
+
+
 def нарисувай_на_кон(екран, п, картинки, x, y):
     """Конят (и каруцата) под ездача; ездачът седи на гърба му."""
     посока = п.get("dir", "down")
-    кадър = int(pygame.time.get_ticks() / 160) % 2 if п.get("walk") else 0
+    if посока not in ("down", "up", "left", "right"):
+        посока = "down"
+    нов = _нов_кон()
     с_каруца = п.get("kon") == "к"
     наляво = посока == "left"
+    # ездачът: седнал кадър (с дрехите му) или прав без краката
+    к = кадър_на_персона(dict(п, sit=посока, седна_в=0, walk=False, kon=None), картинки, 0)
+    седнал = bool(п.get("sit")) or bool(картинки.get("sit:" + п["id"]))
+    if к is not None and п.get("cherno"):
+        к = тъмни_дрехи(к)
+    if к is not None and not картинки.get("sit:" + п["id"]):     # без седнал кадър: краката се скриват зад коня
+        к = к.subsurface((0, 0, к.get_width(), max(1, к.get_height() - 18)))
+    if нов:
+        кадри = нов[посока]
+        кон = кадри[int(pygame.time.get_ticks() / 120) % len(кадри)] if п.get("walk") else кадри[0]
+        каруца = None
+        if с_каруца:
+            каруца = _кон_картинка("karutsa_side" if посока in ("left", "right") else "karutsa_front")
+            if каруца:
+                каруца = pygame.transform.scale(каруца, (int(каруца.get_width() * 1.6), int(каруца.get_height() * 1.6)))
+                if наляво:
+                    каруца = pygame.transform.flip(каруца, True, False)
+        сянка = pygame.Surface((90 if посока in ("left", "right") else 54, 16), pygame.SRCALPHA)
+        pygame.draw.ellipse(сянка, (0, 0, 0, 60), сянка.get_rect())
+        екран.blit(сянка, (x - сянка.get_width() // 2, y - 10))
+        if каруца and посока in ("left", "right"):
+            екран.blit(каруца, (x + 46 if наляво else x - 46 - каруца.get_width(), y - каруца.get_height() + 2))
+        if каруца and посока == "down":
+            екран.blit(каруца, (x - каруца.get_width() // 2, y - кон.get_height() - 4))
+        дх, дв = СЕДЛО_НОВ[посока]
+        страничен = None
+        if к is not None and посока in ("left", "right") and картинки.get("sit:" + п["id"]):
+            try:
+                страничен = _ездач_странично(к, наляво)
+            except Exception:
+                страничен = None
+        def ездач():
+            if страничен:
+                ез, (хх, хв) = страничен
+                екран.blit(ез, (x + (10 if наляво else -10) - хх, y - 59 - хв))
+            elif к is not None:
+                екран.blit(к, (x + дх - к.get_width() // 2, y - дв - к.get_height()))
+        if посока == "down":                          # отпред: главата на коня е пред ездача
+            ездач()
+            екран.blit(кон, (x - кон.get_width() // 2, y - кон.get_height() + 4))
+        elif посока == "up":                          # отзад: ездачът е над врата, задницата на коня е пред него
+            кх, ку = x - кон.get_width() // 2, y - кон.get_height() + 4
+            екран.blit(кон, (кх, ку))
+            отзад = None
+            р = ЗАДНИЦА_РЕД
+            if к is not None and картинки.get("sit:" + п["id"]):
+                try:
+                    отзад = _ездач_отзад(к)                 # горната половина (без краката) и редът на хълбока
+                except Exception:
+                    отзад = None
+            if отзад:
+                горе, _крака, _лх, горна = отзад[:4]
+                # отзад краката не се виждат: хълбокът е точно под горния ръб на задницата, тя закрива всичко под него
+                екран.blit(горе, (x + дх - к.get_width() // 2, ку + р + 3 - горна))
+                екран.blit(кон.subsurface((0, р, кон.get_width(), кон.get_height() - р)), (кх, ку + р))
+            else:
+                ездач()
+                екран.blit(кон.subsurface((0, р, кон.get_width(), кон.get_height() - р)), (кх, ку + р))
+        else:
+            екран.blit(кон, (x - кон.get_width() // 2, y - кон.get_height() + 4))
+            ездач()
+        if каруца and посока == "up":
+            екран.blit(каруца, (x - каруца.get_width() // 2, y - 20))
+        return
+    # стария малък кон (ако новите картинки ги няма)
+    кадър = int(pygame.time.get_ticks() / 160) % 2 if п.get("walk") else 0
     if посока in ("left", "right"):
         кон = _кон_картинка("kon_side_%d" % кадър)
         каруца = _кон_картинка("karutsa_side") if с_каруца else None
@@ -389,17 +959,7 @@ def нарисувай_на_кон(екран, п, картинки, x, y):
         if кон:
             екран.blit(кон, (x - кон.get_width() // 2, y - кон.get_height() + 2))
         седло_x, седло_y = x, y - 36
-    седи = картинки.get("sit:" + п["id"])
-    if седи:
-        кадри = седи.get(посока) or седи.get("down")
-        к = кадри[0] if кадри else None
-    else:
-        к = кадър_на_персона(dict(п, walk=False), картинки, 0)
-    if к is not None and п.get("cherno"):
-        к = тъмни_дрехи(к)
     if к is not None:
-        if not седи:                                   # без седнал кадър: краката се скриват зад коня
-            к = к.subsurface((0, 0, к.get_width(), max(1, к.get_height() - 18)))
         екран.blit(к, (седло_x - к.get_width() // 2, седло_y - к.get_height() + 14))
     if посока == "up" and каруца:
         екран.blit(каруца, (x - каруца.get_width() // 2, y - 20))

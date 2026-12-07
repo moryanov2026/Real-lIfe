@@ -32,6 +32,7 @@ import klient_inventar
 import klient_kafe
 import klient_test
 import klient_krava
+import klient_kon
 import klient_lov
 import klient_den_nosht
 import klient_kmet
@@ -106,7 +107,7 @@ class Връзка:
             pass
 
 
-class Игра(klient_pokrivki.ПокривкиКлиентМиксин, klient_krava.КраваКлиентМиксин, klient_test.ТестКлиентМиксин, klient_kafe.КафеКлиентМиксин, klient_novo6.Ново6КлиентМиксин, klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
+class Игра(klient_pokrivki.ПокривкиКлиентМиксин, klient_krava.КраваКлиентМиксин, klient_kon.КонеКлиентМиксин, klient_test.ТестКлиентМиксин, klient_kafe.КафеКлиентМиксин, klient_novo6.Ново6КлиентМиксин, klient_novo.НовоКлиентМиксин, klient_novo2.Ново2КлиентМиксин, klient_novo3.Ново3КлиентМиксин,
            klient_novo4.Ново4КлиентМиксин, klient_novo5.Ново5КлиентМиксин, klient_inventar.ИнвентарКлиентМиксин,
            klient_lov.ЛовКлиентМиксин, klient_den_nosht.ДенНощКлиентМиксин,
            klient_kmet.КметКлиентМиксин, klient_solnici.СолнициКлиентМиксин,
@@ -533,7 +534,7 @@ class Игра(klient_pokrivki.ПокривкиКлиентМиксин, klient_
         под = self._под_ново(кам_x, кам_y, ш, в) + под + self.под_билки() + self.под_гробове() + self.под_пясък() + self.под_пътека()   # снегът, билките в гората
         self.подготви_зидове()                          # тънките стени в Новия край (klient_parceli.py)
         self.подготви_покривки()                        # масите с покривка (klient_pokrivki.py)
-        render.нарисувай_карта(свят, self.карта, self.плочки, self.картинки, кам_x, кам_y, рисувани + self.крави_рисувани(), под)
+        render.нарисувай_карта(свят, self.карта, self.плочки, self.картинки, кам_x, кам_y, рисувани + self.крави_рисувани() + self.коне_рисувани(), под)
         for ч in (self.мръсни if self.моя_карта == "krachma" else []):   # мръсните чинии (и чашки) по масите
             x, y = ч[0], ч[1]
             икона = "chashka_mrasna" if len(ч) > 2 and ч[2] == "chashka" else "chiniya_mrasna"

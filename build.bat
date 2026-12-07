@@ -101,4 +101,8 @@ if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC=%ProgramFiles%\Inno Se
 if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
 if exist "%ProgramFiles(x86)%\Inno Setup 7\ISCC.exe" set "ISCC=%ProgramFiles(x86)%\Inno Setup 7\ISCC.exe"
 if exist "%ProgramFiles%\Inno Setup 7\ISCC.exe" set "ISCC=%ProgramFiles%\Inno Setup 7\ISCC.exe"
+REM Inno Setup moje da e i na drug disk (D:, E:) ili v PATH
+for %%D in (C D E F) do if exist "%%D:\Program Files\Inno Setup 6\ISCC.exe" set "ISCC=%%D:\Program Files\Inno Setup 6\ISCC.exe"
+for %%D in (C D E F) do if exist "%%D:\Program Files (x86)\Inno Setup 6\ISCC.exe" set "ISCC=%%D:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+if "%ISCC%"=="" for /f "delims=" %%I in ('where ISCC.exe 2^>nul') do set "ISCC=%%I"
 exit /b 0

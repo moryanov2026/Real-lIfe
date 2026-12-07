@@ -12,6 +12,7 @@ from PIL import Image
 from geroi import лист_на, HD
 from drehi_mage import облечи, ръце, боядисай
 import kaval as кавал
+import rakavi as ракави
 
 ИЗХОД = sys.argv[1] if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else "igra_persons"
 ВИДОВЕ = {                                   # вид -> редовете (пози) и колко кадъра на ред
@@ -39,6 +40,25 @@ def _ширина(к):
     return xs.max() - xs.min() if len(xs) else 0
 
 
+def _разкрач(к, отстрани):
+    """Колко са разтворени краката (за да е първият кадър - стоенето - с краката заедно)."""
+    a = np.array(к)[..., 3] > 0
+    ys = np.nonzero(a.any(1))[0]
+    if not len(ys):
+        return 0
+    y1 = ys.max(); h = y1 - ys.min()
+    лента = a[y1 - int(h * 0.2):y1 + 1]
+    xs = np.nonzero(лента.any(0))[0]
+    ш = xs.max() - xs.min() if len(xs) else 0
+    if отстрани:
+        return ш
+    cx = (xs.min() + xs.max()) // 2 if len(xs) else a.shape[1] // 2
+    def дъно(част):
+        r = np.nonzero(част.any(1))[0]
+        return r.max() if len(r) else 0
+    return abs(дъно(лента[:, :cx]) - дъно(лента[:, cx:])) * 3 + ш * 0.3
+
+
 def избор(вид, кк, поза=""):
     """Кои кадри от позата влизат в реда на играта."""
     n = len(кк)
@@ -46,7 +66,10 @@ def избор(вид, кк, поза=""):
         n = min(n, {"hodi_otpred": 5, "hodi_otzad": 6}.get(поза, n))
     if вид == "play":                         # свири: кадри 4-7 (ръкавът е на ръката), напред-назад
         return [min(i, n - 1) for i in (3, 4, 5, 6, 6, 5, 4, 3)]
-    if вид in ("walk", "dance"):
+    if вид == "walk":                         # първият кадър е стоенето: краката заедно
+        с = min(range(n), key=lambda i: _разкрач(кк[i], поза.endswith("strana")))
+        return [(с + i) % n for i in range(8)]
+    if вид == "dance":
         return [i % n for i in range(8)]
     if вид == "sit":                          # стои, сяда, седи, седи
         return [0, round((n - 1) * 0.4), max(0, n - 2), n - 1]
@@ -191,6 +214,17 @@ def направи(пид, г):
                             for im_ in (L, B):
                                 a_ = np.array(im_); a_[дл] = 0; im_.paste(Image.fromarray(a_))
                         L, B = запълни_дупки(L, B, к if д == "riza" else None, дл)
+                        if д == "sukman" and i < len(глави):   # сукманът е без ръкави: ръцете са отгоре
+                            ръ_, длн_ = ракави.ръце_и_длани(гола[i], глави[i])
+                            м_ = ръ_ | длн_
+                            for im_ in (L, B):
+                                a_ = np.array(im_); a_[м_] = 0; im_.paste(Image.fromarray(a_))
+                        if д == "riza" and i < len(глави):   # ръкавите - по ръката на тялото
+                            ръ_, длн_ = ракави.ръце_и_длани(гола[i], глави[i])
+                            L, B = ракави.само_тялото_на_ризата(L, B, ръ_)
+                            L, B = ракави.нарисувай_ръкави(L, B, кк[i], ръ_, длн_)
+                            for im_ in (L, B):
+                                a_ = np.array(im_); a_[длн_] = 0; im_.paste(Image.fromarray(a_))
                         след = к.copy(); след.alpha_composite(L)
                     if кав is not None:              # кавалът и дланите остават пред дрехата
                         м_ = кав[:, i * HD:(i + 1) * HD]
