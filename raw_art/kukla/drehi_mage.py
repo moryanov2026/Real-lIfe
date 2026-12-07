@@ -71,7 +71,7 @@ def само_дрехата(к):
     нас = ai[..., :3].max(-1) - ai[..., :3].min(-1)
     яр = ai[..., :3].mean(-1)
     кожа = _кожа(a)
-    плат = al & (нас < 28) & (яр > 105)
+    плат = al & (нас < д.get("нас", 28)) & (яр > 105)
     шевица = al & (нас >= 45) & ~кожа
     ys = np.nonzero(al.any(1))[0]
     y0, h = ys.min(), ys.max() - ys.min()
@@ -99,7 +99,7 @@ def само_дрехата(к):
         a[дупка, 3] = 255
         м = м | дупка
     к.paste(Image.fromarray(a))
-    боя = м & ((нас < 28) | дупка) & ~_кожа(a)
+    боя = м & ((нас < д.get("нас", 28)) | дупка) & ~_кожа(a)
     return м, боя
 
 
@@ -129,8 +129,9 @@ def направи(дреха, тяло, поза):
     return слой
 
 
-def облечи(кадър_тяло, слой, ръце_маска=None):
+def облечи(кадър_тяло, слой, ръце_маска=None, дреха="sukman"):
     """Тялото + дрехата + ръцете на тялото отгоре (където са пред дрехата)."""
+    д = _дреха(дреха)
     out = кадър_тяло.copy()
     сa = np.array(слой)
     дм = сa[..., 3] > 0
@@ -140,7 +141,11 @@ def облечи(кадър_тяло, слой, ръце_маска=None):
         т0 = np.array(кадър_тяло)
         ys = np.nonzero(дм.any(1))[0]
         редове = np.zeros_like(дм); редове[ys.min(): ys.max() + 1] = True
-        бельо = части(т0)["потник"] & ~дм & редове
+        чч = части(т0)
+        бельо = чч[д["бельо"]] & ~дм & редове
+        if д["ръце"] == "длани":                    # ръката до ръкава (без дланта) - става ръкав
+            близо = nd.distance_transform_edt(~дм) <= 6
+            бельо = бельо | (чч["ръце"] & ~nd.binary_dilation(длани_мои(т0), iterations=2) & ~дм & близо)
         if бельо.any():
             вът = nd.binary_erosion(дм, iterations=3)
             if not вът.any():
@@ -150,13 +155,20 @@ def облечи(кадър_тяло, слой, ръце_маска=None):
             сa[бельо] = сa[iy[бельо], ix[бельо]]
             слой = Image.fromarray(сa)
     out.alpha_composite(слой)
+    if д["ръце"] is None:
+        return out
     т_ = np.array(кадър_тяло)
     р = ръце(т_) if ръце_маска is None else ръце_маска
+    if д["ръце"] in ("длани", "китки"):
+        from kukla import части
+        р = р & nd.binary_dilation(длани_мои(т_), iterations=2)
     р = nd.binary_fill_holes(nd.binary_closing(р, iterations=2))
     р = nd.binary_dilation(р, iterations=1) & (т_[..., 3] > 0) & (т_[..., :3].astype(int).mean(-1) < 200)   # с контура
     дм_ = np.array(слой)[..., 3] > 0
     # тънките парченца от дрехата върху кожата (ръба на ръкавната дупка) - кожата е отгоре
     от_кожа = _кожа(т_) & дм_ & ~nd.binary_opening(дм_, iterations=2)
+    if д["ръце"] in ("длани", "китки"):
+        от_кожа = np.zeros_like(от_кожа)
     р = (р | от_кожа) & дм_
     if р.any():
         o = np.array(out); t = np.array(кадър_тяло)
@@ -256,6 +268,11 @@ def нагласи_по_тялото(a, т, горе=ГОРЕ, долу=ДОЛУ
     ty0, ty1 = ty.min(), ty.max() + 1
     H = ty1 - ty0
     цел_горе, цел_долу = ty0 + горе * H, ty0 + долу * H
+    if КОТВА_РАМО[0]:                                 # ризата: яката над раменете на тялото, не по ръста
+        from kukla import части
+        рамо = части(np.array(т))["рамо"]
+        цел_горе = рамо - 0.06 * H
+        цел_долу = цел_горе + (долу - горе) * H
     м = (цел_долу - цел_горе) / (dy1 - dy0)
     im = Image.fromarray(a).crop((dx0, dy0, dx1, dy1))
     w, h = max(1, round(im.width * м)), max(1, round(im.height * м))
@@ -272,7 +289,7 @@ def нагласи_по_тялото(a, т, горе=ГОРЕ, долу=ДОЛУ
         тц = (xs_т.min() + xs_т.max()) / 2
     else:
         тц = HD / 2
-    if РАЗПЪНИ:                                       # по-широко тяло -> по-широка дреха (по потника)
+    if РАЗПЪНИ and not КОТВА_РАМО[1]:                # по-широко тяло -> по-широка дреха (по потника); само за роклите
         from kukla import части
         п = части(np.array(т))["потник"]
         w_т, w_д = [], []
@@ -289,8 +306,27 @@ def нагласи_по_тялото(a, т, горе=ГОРЕ, долу=ДОЛУ
                 к = min(к, 1.6)
                 w = max(1, round(w * к))
                 im = im.resize((w, h), Image.NEAREST)
+    if КОТВА_РАМО[1] and долу > 0.8:                   # потурите: не по-широки от краката
+        from kukla import части
+        чт = части(np.array(т))
+        м_ = чт["гащи"] if долу > 0.8 else чт["потник"]
+        xs_ = np.nonzero(м_.any(0))[0]
+        if len(xs_) > 5:
+            макс = (xs_.max() - xs_.min() + 1) * (1.35 if долу > 0.8 else 1.9)
+            if w > макс:
+                w = max(1, int(round(макс)))
+                im = im.resize((w, h), Image.NEAREST)
     dred = np.nonzero(np.array(im)[int(h * ред_дял), :, 3] > 0)[0]
     дц = (dred.min() + dred.max()) / 2 if len(dred) else w / 2
+    if КОТВА_РАМО[1] and долу > 0.8:                   # потурите: по средата на гащите, не на един ред
+        from kukla import части
+        чт = части(np.array(т))
+        м_ = чт["гащи"] if долу > 0.8 else чт["потник"]
+        xs_ = np.nonzero(м_.any(0))[0]
+        xd = np.nonzero((np.array(im)[..., 3] > 0).any(0))[0]
+        if len(xs_) > 5 and len(xd):
+            тц = (xs_.min() + xs_.max()) / 2
+            дц = (xd.min() + xd.max()) / 2
     c = Image.new("RGBA", (HD, HD))
     c.paste(im, (int(round(тц - дц)), int(round(цел_горе))), im)
     return np.array(c)
@@ -299,10 +335,50 @@ def нагласи_по_тялото(a, т, горе=ГОРЕ, долу=ДОЛУ
 РАЗПЪНИ = True
 РЕД_ДЯЛ = {"pregrashta_strana": 0.06}   # по кой ред се центрира дрехата (отстрани ръцете пречат)
 
+# Всяка дреха: докъде стига по ръста (горе, долу), кое бельо на тялото покрива и колко от ръката е над нея
+#   ръце: "цели" - без ръкави, цялата ръка е отгоре; "длани" - с ръкави, само дланите; None - ръцете не я пипат
+ДРЕХИ = {
+    "sukman": dict(горе=ГОРЕ, долу=ДОЛУ_ДР, бельо="потник", ръце="цели", нас=45),
+    "riza":   dict(горе=0.17, долу=0.58, бельо="потник", ръце="длани", на_място=True),
+    "poturi": dict(горе=0.45, долу=0.93, бельо="гащи", ръце="китки", праг=50, нас=45, на_място=True),
+}
+
+
+КОТВА_РАМО = [False, False]   # [котва за раменете, без разпъване]
+
+
+def длани_мои(a):
+    """Дланите: краят на всяка ръка, който е най-далеч от торса (работи и при вдигнати ръце)."""
+    from kukla import части
+    ч = части(a)
+    п = ч["потник"]
+    if п.any():
+        cy, cx = [v.mean() for v in np.nonzero(п)]
+    else:
+        cy, cx = HD / 2, HD / 2
+    out = np.zeros_like(ч["ръце"])
+    lab, n = nd.label(ч["ръце"])
+    for i in range(1, n + 1):
+        ys, xs = np.nonzero(lab == i)
+        if len(ys) < 15:
+            continue
+        d = (ys - cy) ** 2 + (xs - cx) ** 2
+        k = np.argmax(d)
+        близо = (ys - ys[k]) ** 2 + (xs - xs[k]) ** 2 <= 8 ** 2
+        out[ys[близо], xs[близо]] = True
+    return out
+
+
+def _дреха(име):
+    return ДРЕХИ.get(име, ДРЕХИ["sukman"])
+
 
 def направи_само(дреха, тяло, поза):
     п = f"{ПАПКА}/{дреха}/{тяло}/samo"
-    лист = _лист_от_половини(f"{п}/{поза}_L.png", f"{п}/{поза}_R.png")
+    if os.path.exists(f"{п}/{поза}.png"):             # целият лист от Mage (1344x768), взет направо
+        лист = Image.open(f"{п}/{поза}.png").convert("RGB").resize((1344, 768), Image.LANCZOS)
+    else:
+        лист = _лист_от_половини(f"{п}/{поза}_L.png", f"{п}/{поза}_R.png")
     тяло_лист = Image.open(f"{тяло}/listove/{поза}.png").convert("RGBA")
     n = тяло_лист.width // HD
     слой = Image.new("RGBA", (HD * n, HD))
@@ -315,10 +391,60 @@ def направи_само(дреха, тяло, поза):
         a[..., 3] = np.where(a[..., 3] > 0, 255, 0)
         вън = вътрешност(a)
         a[вън, 3] = 0
-        a = нагласи_по_тялото(a, np.array(тяло_лист.crop((i * HD, 0, (i + 1) * HD, HD))), ред_дял=РЕД_ДЯЛ.get(поза, 0.35))
+        if дреха != "sukman":                        # Mage понякога рисува и тялото - кожата навън
+            к_ = _кожа(a) & (a[..., 3] > 0)
+            lab_, n_ = nd.label(к_)
+            if n_:                                      # само големите петна кожа (шевиците са малки)
+                рз = nd.sum(к_, lab_, range(1, n_ + 1))
+                к_ = np.isin(lab_, [i + 1 for i, v in enumerate(рз) if v >= 60])
+            if к_.sum() > 60:
+                a[nd.binary_dilation(к_, iterations=1), 3] = 0
+                lab, n = nd.label(a[..., 3] > 0)
+                if n > 1:
+                    гол = np.argmax(np.bincount(lab[lab > 0]))
+                    a[(lab != гол) & (lab > 0), 3] = 0
+        д = _дреха(дреха)
+        КОТВА_РАМО[0] = д.get("котва") == "рамо"
+        КОТВА_РАМО[1] = дреха != "sukman"
+        тк_ = np.array(тяло_лист.crop((i * HD, 0, (i + 1) * HD, HD)))
+        на_място = False
+        if д.get("на_място") and (a[..., 3] > 0).any():      # Mage го е нарисувал върху тялото - ако размерът е верен, остава
+            ys_ = np.nonzero((a[..., 3] > 0).any(1))[0]; ty_ = np.nonzero(тк_[..., 3].any(1))[0]
+            отн = (ys_.max() - ys_.min()) / ((д["долу"] - д["горе"]) * (ty_.max() - ty_.min()))
+            на_място = 0.55 < отн < 1.35
+            if на_място and дреха == "poturi":           # прекалено широки потури -> нагласи наново
+                from kukla import части
+                xg = np.nonzero(части(тк_)["гащи"].any(0))[0]
+                xd_ = np.nonzero((a[..., 3] > 0).any(0))[0]
+                if len(xg) > 5 and (xd_.max() - xd_.min()) > 1.6 * (xg.max() - xg.min()):
+                    на_място = False
+        if not на_място:
+            a = нагласи_по_тялото(a, np.array(тяло_лист.crop((i * HD, 0, (i + 1) * HD, HD))), горе=д["горе"], долу=д["долу"],
+                                  ред_дял=РЕД_ДЯЛ.get(поза, 0.35))
+        if дреха in ("riza", "poturi") and (a[..., 3] > 0).any():     # поне колкото тялото на широчина
+            тк2 = np.array(тяло_лист.crop((i * HD, 0, (i + 1) * HD, HD)))
+            ys_ = np.nonzero((a[..., 3] > 0).any(1))[0]
+            y0_, y1_ = ys_.min(), ys_.min() + int((ys_.max() - ys_.min()) * (0.6 if дреха == "riza" else 0.5))
+            if дреха == "poturi":                          # краката, без ръцете отстрани
+                from kukla import части
+                xb = np.nonzero(части(тк2)["гащи"].any(0))[0]
+            else:
+                xb = np.nonzero(тк2[y0_:y1_, :, 3].any(0) > 0)[0]
+            xd = np.nonzero((a[y0_:y1_, :, 3] > 0).any(0))[0]
+            if len(xb) > 5 and len(xd) > 5:
+                wb, wd = xb.max() - xb.min() + 1, xd.max() - xd.min() + 1
+                к = wb / wd
+                if 1.04 < к < (1.7 if дреха == "riza" else 2.3):
+                    im_ = Image.fromarray(a).crop((xd.min(), 0, xd.max() + 1, HD))
+                    nw = int(round(wd * к))
+                    im_ = im_.resize((nw, HD), Image.NEAREST)
+                    c_ = Image.new("RGBA", (HD, HD))
+                    cx = (xb.min() + xb.max()) / 2
+                    c_.paste(im_, (int(round(cx - nw / 2)), 0), im_)
+                    a = np.array(c_)
         ai = a.astype(int)
         нас = ai[..., :3].max(-1) - ai[..., :3].min(-1)
-        боя = (a[..., 3] > 0) & (нас < 28) & (ai[..., :3].mean(-1) > 90)
+        боя = (a[..., 3] > 0) & (нас < д.get("нас", 28)) & (ai[..., :3].mean(-1) > д.get("праг", 90))
         слой.paste(Image.fromarray(a), (i * HD, 0))
         боя_лист.paste(Image.fromarray((боя * 255).astype(np.uint8)), (i * HD, 0))
     # платът - еднакво светъл във всички пози (Mage понякога го прави по-тъмен)

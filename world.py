@@ -311,7 +311,8 @@ class Персона:
                 "away": self.вкъщи, "mood": round(self.мнение[0], 2) if self.мнение else -1, "map": self.карта,
                 "harvest": self.реколта, "bucket": self.кофа, "basket": self.кошница, "list": self.маг_списък,
                 "bill": self.маг_сметка, "pays": self.маг_дава, "cherno": getattr(self, "черно", False),
-                "kon": getattr(self, "кон_вид", None), "coat": getattr(self, "палто", "")}
+                "kon": getattr(self, "кон_вид", None), "coat": getattr(self, "палто", ""),
+                "drehi": getattr(self, "дрехи_цв", "")}
 
 
 class Свят(ferma.ФермаМиксин, magazin.МагазинМиксин, tsarkva.ЦъркваМиксин, kovach.КовачМиксин, poshta.ПощаМиксин,
