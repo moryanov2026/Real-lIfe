@@ -105,6 +105,34 @@ def без_длани(L, B):
     return Image.fromarray(a.astype(np.uint8)), Image.fromarray(b)
 
 
+def запълни_дупки(L, B, тяло=None, длани=None):
+    """Дупките в слоя на дрехата (през тях се вижда тялото) стават плат от най-близкото място.
+    Деколтето (горе в средата) остава отворено."""
+    from scipy import ndimage as nd
+    l, b = np.array(L), np.array(B)
+    дм = l[..., 3] > 0
+    if not дм.any():
+        return L, B
+    затв = nd.binary_closing(np.pad(дм, 4), iterations=2)[4:-4, 4:-4]
+    д = (nd.binary_fill_holes(затв) | затв) & ~дм
+    ys, xs = np.nonzero(дм)
+    y0, h = ys.min(), ys.max() - ys.min()
+    if длани is not None:                         # дланите пред дрехата са дупки нарочно - не ги пипаме
+        д &= ~nd.binary_dilation(длани, iterations=1)
+    if тяло is not None:                          # прорезите на раменете (отворени навън): в горната половина
+        т = np.array(тяло)[..., 3] > 0
+        з2 = nd.binary_closing(np.pad(дм, 8), iterations=5)[8:-8, 8:-8] & ~дм & т
+        з2[y0 + int(h * 0.45):] = False
+        д |= з2
+    цх, ш = (xs.min() + xs.max()) / 2, xs.max() - xs.min()
+    д[y0:y0 + int(h * 0.2), max(0, int(цх - ш * 0.18)):int(цх + ш * 0.18) + 1] = False
+    if not д.any():
+        return L, B
+    _, (iy, ix) = nd.distance_transform_edt(~дм, return_indices=True)
+    l[д] = l[iy[д], ix[д]]; b[д] = b[iy[д], ix[д]]
+    return Image.fromarray(l), Image.fromarray(b)
+
+
 def направи(пид, г):
     тяло = г["тяло"]
     листове = {}                              # (име, слой) -> Image
@@ -123,6 +151,23 @@ def направи(пид, г):
                 к = кк[i]
                 out[""].paste(к, (j * HD, р * HD))
                 р_м = ръце(np.array(гола[i]))
+                from kukla import части as _ч
+                _a = np.array(кк[i]); _ys = np.nonzero(_a[..., 3].any(1))[0]
+                дл = _ч(_a)["кожа"]                   # дланите (кожата под гърдите)
+                if len(_ys):
+                    дл[:_ys.min() + int((_ys.max() - _ys.min()) * 0.33)] = False
+                from scipy import ndimage as _nd    # само дланите: долните ~11 пиксела на всяко парче кожа
+                _lab, _n = _nd.label(дл)
+                _out = np.zeros_like(дл)
+                for _j, _sl in enumerate(_nd.find_objects(_lab), 1):
+                    _к = _lab == _j
+                    _к[:max(0, _sl[0].stop - 11)] = False
+                    _out |= _к
+                дл = _out
+                if вид != "play":                     # дланите не са над гърдите (раменете не са длани)
+                    _ys = np.nonzero(np.array(гола[i])[..., 3].any(1))[0]
+                    if len(_ys):
+                        р_м[:_ys.min() + int((_ys.max() - _ys.min()) * 0.28)] = False
                 if кав is not None:                  # свири: ръкавите покриват ръцете, остават само дланите на кавала
                     from scipy import ndimage as _nd
                     р_м = р_м & _nd.binary_dilation(кав[:, i * HD:(i + 1) * HD], iterations=4)
@@ -141,6 +186,12 @@ def направи(пид, г):
                         o_ = np.array(след); k_ = np.array(к)
                         o_[:max(0, y1 - 1), max(0, x0 - 1):x1 + 2] = k_[:max(0, y1 - 1), max(0, x0 - 1):x1 + 2]
                         след = Image.fromarray(o_)
+                    if кав is None:
+                        if д in ("poturi", "riza"):      # дланите на тялото са пред дрехата
+                            for im_ in (L, B):
+                                a_ = np.array(im_); a_[дл] = 0; im_.paste(Image.fromarray(a_))
+                        L, B = запълни_дупки(L, B, к if д == "riza" else None, дл)
+                        след = к.copy(); след.alpha_composite(L)
                     if кав is not None:              # кавалът и дланите остават пред дрехата
                         м_ = кав[:, i * HD:(i + 1) * HD]
                         for im_ in (L, B):
